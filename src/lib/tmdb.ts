@@ -14,6 +14,12 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg1/1280/720',
     vote_average: 8.5,
     release_date: '2024-05-15',
+    videos: {
+      results: [
+        { id: '1a', key: 'dQw4w9WgXcQ', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' },
+        { id: '1b', key: 'L0MK7qz13bU', name: 'Teaser', site: 'YouTube', type: 'Teaser' }
+      ]
+    }
   },
   {
     id: 2,
@@ -23,6 +29,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg2/1280/720',
     vote_average: 7.9,
     release_date: '2024-03-22',
+    videos: {
+      results: [
+        { id: '2a', key: 's_p8hCrm2ao', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
   {
     id: 3,
@@ -32,6 +43,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg3/1280/720',
     vote_average: 8.1,
     release_date: '2024-06-01',
+    videos: { results: [] }
   },
   {
     id: 4,
@@ -41,6 +53,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg4/1280/720',
     vote_average: 8.8,
     release_date: '2023-11-10',
+     videos: {
+      results: [
+        { id: '4a', key: 'XtFI7A-1E3s', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
   {
     id: 5,
@@ -50,6 +67,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg5/1280/720',
     vote_average: 7.5,
     release_date: '2024-01-19',
+    videos: {
+      results: [
+        { id: '5a', key: 'r_pUE7Oc_kU', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
   {
     id: 6,
@@ -59,6 +81,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg6/1280/720',
     vote_average: 7.2,
     release_date: '2024-02-14',
+    videos: {
+      results: [
+        { id: '6a', key: 'h3MuIUNd5I4', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
     {
     id: 7,
@@ -68,6 +95,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg7/1280/720',
     vote_average: 8.3,
     release_date: '2024-04-05',
+    videos: {
+      results: [
+        { id: '7a', key: '3WO6t0-jGsc', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
   {
     id: 8,
@@ -77,6 +109,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg8/1280/720',
     vote_average: 7.8,
     release_date: '2023-12-25',
+    videos: {
+      results: [
+        { id: '8a', key: 'gYYdwA0lC9M', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
   {
     id: 9,
@@ -86,6 +123,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg9/1280/720',
     vote_average: 8.9,
     release_date: '2024-07-12',
+    videos: {
+      results: [
+        { id: '9a', key: 'A52--5c3A9E', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
   {
     id: 10,
@@ -95,6 +137,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg10/1280/720',
     vote_average: 7.6,
     release_date: '2024-08-02',
+    videos: {
+      results: [
+        { id: '10a', key: 'Ua2pxiL_O2M', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
   {
     id: 11,
@@ -104,6 +151,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg11/1280/720',
     vote_average: 8.0,
     release_date: '2024-09-20',
+    videos: {
+      results: [
+        { id: '11a', key: 'oNqI3Yq_N8E', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
   {
     id: 12,
@@ -113,6 +165,11 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg12/1280/720',
     vote_average: 8.6,
     release_date: '2024-10-18',
+    videos: {
+      results: [
+        { id: '12a', key: 'E7zG3a3cl34', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
+      ]
+    }
   },
 ];
 
@@ -126,6 +183,13 @@ export async function getPopularMovies(page = 1): Promise<{ movies: Movie[]; has
   const end = start + MOVIES_PER_PAGE;
   const movies = mockMovies.slice(start, end);
   return { movies, hasMore: end < mockMovies.length };
+}
+
+export async function getTrendingMovies(): Promise<Movie[]> {
+  await new Promise(resolve => setTimeout(resolve, 300));
+  // Return movies released recently, sorted by release date
+  const sorted = [...mockMovies].sort((a, b) => new Date(b.release_date).getTime() - new Date(a.release_date).getTime());
+  return sorted.slice(0, 10);
 }
 
 export async function getMovie(id: string | number): Promise<Movie | undefined> {
