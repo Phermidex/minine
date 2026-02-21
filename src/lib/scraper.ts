@@ -9,8 +9,18 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
   const tmdbId = contentId;
   const providers: string[] = [];
 
-  // Lista de proveedores ordenados por fiabilidad.
-  // vidsrc.to y vidsrc.pro suelen ser buenas opciones principales.
+  // Smashy.stream a veces da problemas de "sandbox", pero puede tener buen soporte en español.
+  // Lo ponemos primero como solicitó el usuario.
+  if (imdbId) {
+    if (contentType === 'series') {
+      providers.push(`https://player.smashy.stream/tv/${imdbId}`);
+    } else {
+      providers.push(`https://player.smashy.stream/movie/${imdbId}`);
+    }
+  }
+
+  // Lista de proveedores secundarios.
+  // vidsrc.to y vidsrc.pro suelen ser buenas opciones.
   if (contentType === 'series') {
     providers.push(
       `https://vidsrc.to/embed/tv/${tmdbId}`,
@@ -23,16 +33,6 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
       `https://vidsrc.pro/embed/movie/${tmdbId}`,
       `https://www.2embed.cc/embed/${tmdbId}`
     );
-  }
-
-  // Smashy.stream a veces da problemas de "sandbox", así que lo dejamos como opción secundaria.
-  // Usa el ID de IMDb y puede tener mejor soporte para contenido en español.
-  if (imdbId) {
-    if (contentType === 'series') {
-      providers.push(`https://player.smashy.stream/tv/${imdbId}`);
-    } else {
-      providers.push(`https://player.smashy.stream/movie/${imdbId}`);
-    }
   }
 
   return providers;
