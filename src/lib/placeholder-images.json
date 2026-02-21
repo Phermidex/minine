@@ -1,3 +1,76 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "movie-poster-1",
+      "description": "Movie poster 1",
+      "imageUrl": "https://images.unsplash.com/photo-1534188278934-76700c2da08b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhY3Rpb24lMjBtb3ZpZXxlbnwwfHx8fDE3NzE2MzU4MjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "action movie"
+    },
+    {
+      "id": "movie-poster-2",
+      "description": "Movie poster 2",
+      "imageUrl": "https://images.unsplash.com/photo-1513704519535-f5c81aa78d0d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzY2ktZmklMjBtb3ZpZXxlbnwwfHx8fDE3NzE3MDQwMjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sci-fi movie"
+    },
+    {
+      "id": "movie-poster-3",
+      "description": "Movie poster 3",
+      "imageUrl": "https://images.unsplash.com/photo-1767244490204-74aa6a4c6df9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxkcmFtYSUyMG1vdmllfGVufDB8fHx8MTc3MTcwNDAyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "drama movie"
+    },
+    {
+      "id": "movie-poster-4",
+      "description": "Movie poster 4",
+      "imageUrl": "https://images.unsplash.com/photo-1760007416920-7074ed2da3d7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjb21lZHklMjBtb3ZpZXxlbnwwfHx8fDE3NzE3MDQwMjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "comedy movie"
+    },
+    {
+      "id": "movie-poster-5",
+      "description": "Movie poster 5",
+      "imageUrl": "https://images.unsplash.com/photo-1765510296004-614b6cc204da?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx0aHJpbGxlciUyMG1vdmllfGVufDB8fHx8MTc3MTcwNDAyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "thriller movie"
+    },
+    {
+      "id": "movie-poster-6",
+      "description": "Movie poster 6",
+      "imageUrl": "https://images.unsplash.com/photo-1553465528-5a213ccc0c7b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxob3Jyb3IlMjBtb3ZpZXxlbnwwfHx8fDE3NzE3MDQwMjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "horror movie"
+    },
+    {
+      "id": "movie-poster-7",
+      "description": "Movie poster 7",
+      "imageUrl": "https://images.unsplash.com/photo-1759643509991-0b0ec261e395?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxyb21hbmNlJTIwbW92aWV8ZW58MHx8fHwxNzcxNzA0MDIzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "romance movie"
+    },
+    {
+      "id": "movie-poster-8",
+      "description": "Movie poster 8",
+      "imageUrl": "https://images.unsplash.com/photo-1560111161-f63eda4518fc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxhZHZlbnR1cmUlMjBtb3ZpZXxlbnwwfHx8fDE3NzE3MDQwMjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "adventure movie"
+    },
+    {
+      "id": "movie-poster-9",
+      "description": "Movie poster 9",
+      "imageUrl": "https://images.unsplash.com/photo-1579519974462-2f005427466a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmYW50YXN5JTIwbW92aWV8ZW58MHx8fHwxNzcxNTkxNDAyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fantasy movie"
+    },
+    {
+      "id": "movie-poster-10",
+      "description": "Movie poster 10",
+      "imageUrl": "https://images.unsplash.com/photo-1764514863375-e75b6c3a25ee?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxhbmltYXRpb24lMjBtb3ZpZXxlbnwwfHx8fDE3NzE3MDQwMjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "animation movie"
+    },
+    {
+      "id": "movie-poster-11",
+      "description": "Movie poster 11",
+      "imageUrl": "https://images.unsplash.com/photo-1615309878310-8f9ebcc5049b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkb2N1bWVudGFyeSUyMG1vdmllfGVufDB8fHx8MTc3MTY3MTUyNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "documentary movie"
+    },
+    {
+      "id": "movie-poster-12",
+      "description": "Movie poster 12",
+      "imageUrl": "https://images.unsplash.com/photo-1769397830996-c0e1a18c0a87?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjcmltZSUyMG1vdmllfGVufDB8fHx8MTc3MTcwNDAyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "crime movie"
+    }
+  ]
 }

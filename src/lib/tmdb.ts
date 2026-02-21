@@ -1,0 +1,137 @@
+import type { Movie } from '@/types/tmdb';
+import placeholderData from '@/lib/placeholder-images.json';
+
+// In a real application, this would come from process.env.TMDB_API_KEY
+// const API_KEY = 'YOUR_TMDB_API_KEY'; 
+// const BASE_URL = 'https://api.themoviedb.org/3';
+
+const mockMovies: Movie[] = [
+  {
+    id: 1,
+    title: 'Invasión Intergaláctica',
+    overview: 'Cuando una raza alienígena amenaza la Tierra, un equipo de héroes inadaptados es la única esperanza de la humanidad.',
+    poster_path: placeholderData.placeholderImages[0].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg1/1280/720',
+    vote_average: 8.5,
+    release_date: '2024-05-15',
+  },
+  {
+    id: 2,
+    title: 'El Último Hechizo',
+    overview: 'En un mundo donde la magia se desvanece, una joven hechicera se embarca en un peligroso viaje para restaurarla.',
+    poster_path: placeholderData.placeholderImages[1].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg2/1280/720',
+    vote_average: 7.9,
+    release_date: '2024-03-22',
+  },
+  {
+    id: 3,
+    title: 'Código Cero',
+    overview: 'Un hacker de élite descubre una conspiración que podría derribar la economía mundial y debe correr para detenerla.',
+    poster_path: placeholderData.placeholderImages[2].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg3/1280/720',
+    vote_average: 8.1,
+    release_date: '2024-06-01',
+  },
+  {
+    id: 4,
+    title: 'Crónicas de Neón',
+    overview: 'En una ciudad futurista distópica, un detective cínico investiga una serie de crímenes que lo llevan a los secretos más oscuros de la élite.',
+    poster_path: placeholderData.placeholderImages[3].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg4/1280/720',
+    vote_average: 8.8,
+    release_date: '2023-11-10',
+  },
+  {
+    id: 5,
+    title: 'Aventura en la Jungla Perdida',
+    overview: 'Un grupo de exploradores busca una ciudad antigua perdida en el Amazonas, pero encuentran algo mucho más misterioso.',
+    poster_path: placeholderData.placeholderImages[4].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg5/1280/720',
+    vote_average: 7.5,
+    release_date: '2024-01-19',
+  },
+  {
+    id: 6,
+    title: 'El Ladrón de Risas',
+    overview: 'Una comedia sobre un desafortunado ladrón cuyos atracos siempre salen cómicamente mal.',
+    poster_path: placeholderData.placeholderImages[5].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg6/1280/720',
+    vote_average: 7.2,
+    release_date: '2024-02-14',
+  },
+    {
+    id: 7,
+    title: 'Ecos del Pasado',
+    overview: 'Una historiadora descubre un diario que la transporta a un romance de una época pasada, desdibujando las líneas entre el tiempo.',
+    poster_path: placeholderData.placeholderImages[6].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg7/1280/720',
+    vote_average: 8.3,
+    release_date: '2024-04-05',
+  },
+  {
+    id: 8,
+    title: 'Proyecto Quimera',
+    overview: 'Científicos en un laboratorio secreto crean una nueva forma de vida con consecuencias imprevistas y aterradoras.',
+    poster_path: placeholderData.placeholderImages[7].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg8/1280/720',
+    vote_average: 7.8,
+    release_date: '2023-12-25',
+  },
+  {
+    id: 9,
+    title: 'La Sinfonía Silenciosa',
+    overview: 'Un drama conmovedor sobre un compositor brillante que pierde la audición y debe encontrar una nueva forma de crear música.',
+    poster_path: placeholderData.placeholderImages[8].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg9/1280/720',
+    vote_average: 8.9,
+    release_date: '2024-07-12',
+  },
+  {
+    id: 10,
+    title: 'Guardianes del Océano',
+    overview: 'Un equipo de biólogos marinos lucha para proteger un arrecife de coral mágico de una corporación codiciosa.',
+    poster_path: placeholderData.placeholderImages[9].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg10/1280/720',
+    vote_average: 7.6,
+    release_date: '2024-08-02',
+  },
+  {
+    id: 11,
+    title: 'La Autopista Infinita',
+    overview: 'En un mundo post-apocalíptico, un viajero solitario conduce por una carretera interminable, encontrando restos de civilización.',
+    poster_path: placeholderData.placeholderImages[10].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg11/1280/720',
+    vote_average: 8.0,
+    release_date: '2024-09-20',
+  },
+  {
+    id: 12,
+    title: 'El Relojero',
+    overview: 'Un misterio intrincado sobre un relojero que puede retroceder en el tiempo, pero cada salto tiene un costo.',
+    poster_path: placeholderData.placeholderImages[11].imageUrl,
+    backdrop_path: 'https://picsum.photos/seed/bg12/1280/720',
+    vote_average: 8.6,
+    release_date: '2024-10-18',
+  },
+];
+
+// Mock API functions
+export async function getPopularMovies(): Promise<Movie[]> {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 500));
+  return mockMovies;
+}
+
+export async function getMovie(id: string | number): Promise<Movie | undefined> {
+  await new Promise(resolve => setTimeout(resolve, 500));
+  const movieId = Number(id);
+  return mockMovies.find(movie => movie.id === movieId);
+}
+
+export async function searchMovies(query: string): Promise<Movie[]> {
+  await new Promise(resolve => setTimeout(resolve, 500));
+  return mockMovies.filter(movie =>
+    movie.title.toLowerCase().includes(query.toLowerCase())
+  );
+}
