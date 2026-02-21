@@ -32,11 +32,6 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
     // Prioridad 5: 2embed.to (otro agregador)
     providers.push(`https://www.2embed.to/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}`);
 
-    // Prioridad 6: Streamwish (requiere IMDb ID, a veces es enlace directo)
-    if (imdbId) {
-        providers.push(`https://streamwish.to/e/${imdbId}?s=${season}&e=${episode}`);
-    }
-
   } else { // 'movie'
     // Prioridad 1: moviesapi.club (buen soporte para español)
     if (imdbId) {
@@ -57,10 +52,6 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
     // Prioridad 5: 2embed.to (otro agregador)
     providers.push(`https://www.2embed.to/embed/tmdb/movie?id=${tmdbId}`);
     
-    // Prioridad 6: Streamwish (requiere IMDb ID, a veces es enlace directo)
-    if (imdbId) {
-        providers.push(`https://streamwish.to/e/${imdbId}`);
-    }
   }
 
   return providers;
