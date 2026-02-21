@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { VideoPlayer } from '@/components/video-player';
 import { TrailerPlayer } from '@/components/trailer-player';
 import { useToast } from '@/hooks/use-toast';
-import { getVideo } from '@/app/actions';
+import { getVideo, incrementViewCount } from '@/app/actions';
 import type { Movie } from '@/types/tmdb';
 import { useRecentlyWatched } from '@/hooks/use-recently-watched';
 import { setCachedVideo } from '@/lib/cache';
@@ -23,6 +23,8 @@ export function MovieDetails({ movie }: { movie: Movie }) {
 
   const handleWatch = async () => {
     addMovie(movie);
+    incrementViewCount(movie.id.toString(), 'movie', movie.title);
+
     setIsLoading(true);
     try {
       const result = await getVideo({

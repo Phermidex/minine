@@ -10,4 +10,6 @@ export interface ContentData {
     scrapedAt?: string; // ISO String
     title?: string;
     media_type?: 'movie' | 'tv';
+    viewCount?: number;
+    createdAt?: string; // ISO String
 }

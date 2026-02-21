@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { VideoPlayer } from '@/components/video-player';
 import { TrailerPlayer } from '@/components/trailer-player';
 import { useToast } from '@/hooks/use-toast';
-import { getSeasonEpisodesAction, getVideo } from '@/app/actions';
+import { getSeasonEpisodesAction, getVideo, incrementViewCount } from '@/app/actions';
 import type { Series, Episode } from '@/types/tmdb';
 import { useRecentlyWatched } from '@/hooks/use-recently-watched';
 import { EpisodeCard } from './episode-card';
@@ -63,6 +63,7 @@ export function SeriesDetails({ series }: { series: Series }) {
         release_date: series.first_air_date,
         media_type: 'tv'
     });
+    incrementViewCount(series.id.toString(), 'tv', series.name);
     
     setIsLoadingVideo(true);
     setCurrentEpisode({ season, episode });
@@ -126,7 +127,7 @@ export function SeriesDetails({ series }: { series: Series }) {
         collapsible
         className="w-full"
         value={activeSeason}
-        onValueChange={(value) => handleSeasonToggle(Number(value))}
+        onValueChange={(value) => value && handleSeasonToggle(Number(value))}
       >
         {series.seasons
           ?.filter(s => s.season_number > 0 && s.episode_count > 0) // filter out "Specials" and empty seasons

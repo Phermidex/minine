@@ -20,7 +20,9 @@
             "scrapedUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
             "scrapedAt": { "type": "string", "format": "date-time" },
             "title": {"type": "string"},
-            "media_type": {"type": "string"}
+            "media_type": {"type": "string"},
+            "viewCount": { "type": "number" },
+            "createdAt": { "type": "string", "format": "date-time" }
         }
     }
   },

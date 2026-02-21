@@ -1,24 +1,69 @@
 'use client';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/header';
-import { getPopularMovies } from '@/lib/tmdb';
-import { getOverrideUrl, setOverrideUrl } from '@/lib/cache';
-import type { Movie } from '@/types/tmdb';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { getAdminDashboardData } from '@/app/actions';
+import type { ContentData } from '@/types/firebase';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Loader2, Eye } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
+
+type ContentItem = ContentData & { id: string };
+
+function ContentList({ title, items, metric }: { title: string, items: ContentItem[], metric: 'views' | 'date' }) {
+    if (items.length === 0) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle>{title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground">No hay datos para mostrar.</p>
+                </CardContent>
+            </Card>
+        )
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <ul className="space-y-4">
+                    {items.map(item => (
+                        <li key={item.id} className="flex items-center justify-between gap-4">
+                            <Link href={`/${item.media_type === 'tv' ? 'series' : 'movie'}/${item.id}`} className="hover:underline flex-1 min-w-0">
+                                <p className="font-medium truncate" title={item.title}>{item.title || 'Título no disponible'}</p>
+                                <p className="text-sm text-muted-foreground">{item.media_type === 'movie' ? 'Película' : 'Serie'}</p>
+                            </Link>
+                            {metric === 'views' && item.viewCount !== undefined && (
+                                <div className="flex items-center text-sm text-muted-foreground flex-shrink-0">
+                                    <Eye className="mr-1.5 h-4 w-4" />
+                                    {item.viewCount}
+                                </div>
+                            )}
+                            {metric === 'date' && item.createdAt && (
+                                <p className="text-sm text-muted-foreground flex-shrink-0" title={new Date(item.createdAt).toLocaleString()}>
+                                    {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true, locale: es })}
+                                </p>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            </CardContent>
+        </Card>
+    )
+}
 
 export default function AdminPage() {
   const { user, isAdmin, loading } = useAuth();
   const router = useRouter();
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [urls, setUrls] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState<Record<string, boolean>>({});
-  const { toast } = useToast();
+  const [dashboardData, setDashboardData] = useState<{ mostViewed: ContentItem[], recentlyAdded: ContentItem[] } | null>(null);
+  const [isDashboardLoading, setIsDashboardLoading] = useState(true);
 
   useEffect(() => {
     if (!loading && !isAdmin) {
@@ -28,48 +73,16 @@ export default function AdminPage() {
   
   useEffect(() => {
     if (isAdmin) {
-      const fetchMovies = async () => {
-        const popular = await getPopularMovies(1);
-        setMovies(popular.movies);
-        
-        const urlPromises = popular.movies.map(m => getOverrideUrl(m.id.toString()));
-        const fetchedUrls = await Promise.all(urlPromises);
-        
-        const urlMap: Record<string, string> = {};
-        popular.movies.forEach((m, i) => {
-          if(fetchedUrls[i]) {
-            urlMap[m.id] = fetchedUrls[i]!;
-          }
-        });
-        setUrls(urlMap);
+      const fetchData = async () => {
+        setIsDashboardLoading(true);
+        const data = await getAdminDashboardData();
+        setDashboardData(data);
+        setIsDashboardLoading(false);
       };
-      fetchMovies();
+      fetchData();
     }
   }, [isAdmin]);
 
-  const handleUrlChange = (movieId: number, value: string) => {
-    setUrls(prev => ({ ...prev, [movieId]: value }));
-  };
-
-  const handleSave = async (movieId: number) => {
-    setSaving(prev => ({...prev, [movieId]: true}));
-    const url = urls[movieId];
-    try {
-      await setOverrideUrl(movieId.toString(), url);
-      toast({
-        title: 'URL Guardada',
-        description: `La URL para la película ha sido actualizada.`,
-      });
-    } catch (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'No se pudo guardar la URL.',
-      });
-    } finally {
-        setSaving(prev => ({...prev, [movieId]: false}));
-    }
-  };
 
   if (loading || !isAdmin) {
     return (
@@ -85,29 +98,16 @@ export default function AdminPage() {
       <main className="flex-1 p-4 md:p-8">
         <div className="container">
           <h1 className="text-3xl font-bold mb-6">Panel de Administración</h1>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {movies.map(movie => (
-              <Card key={movie.id}>
-                <CardHeader>
-                  <CardTitle className="truncate">{movie.title}</CardTitle>
-                  <CardDescription>ID: {movie.id}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <Input
-                      placeholder="URL del primer servidor"
-                      value={urls[movie.id] || ''}
-                      onChange={(e) => handleUrlChange(movie.id, e.target.value)}
-                    />
-                    <Button onClick={() => handleSave(movie.id)} disabled={saving[movie.id]}>
-                      {saving[movie.id] ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                      Guardar
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          {isDashboardLoading ? (
+            <div className="flex justify-center items-center py-20">
+                <Loader2 className="h-12 w-12 animate-spin" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {dashboardData && <ContentList title="Más Vistas" items={dashboardData.mostViewed} metric="views" />}
+                {dashboardData && <ContentList title="Agregadas Recientemente" items={dashboardData.recentlyAdded} metric="date" />}
+            </div>
+          )}
         </div>
       </main>
     </div>
