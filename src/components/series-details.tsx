@@ -1,15 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, PlayCircle, Tv, Video } from 'lucide-react';
+import { Loader2, PlayCircle, Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
 import { VideoPlayer } from '@/components/video-player';
 import { TrailerPlayer } from '@/components/trailer-player';
 import { useToast } from '@/hooks/use-toast';
@@ -19,9 +12,7 @@ import { useRecentlyWatched } from '@/hooks/use-recently-watched';
 
 export function SeriesDetails({ series }: { series: Series }) {
   const [isLoading, setIsLoading] = useState(false);
-  const [videoUrls, setVideoUrls] = useState<string[] | null>(null);
   const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
-  const [isServerSelectionOpen, setIsServerSelectionOpen] = useState(false);
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
   const [isTrailerPlayerOpen, setIsTrailerPlayerOpen] = useState(false);
   const { toast } = useToast();
@@ -46,11 +37,11 @@ export function SeriesDetails({ series }: { series: Series }) {
       });
 
       if (result.urls && result.urls.length > 0) {
-        setVideoUrls(result.urls);
-        setIsServerSelectionOpen(true);
+        setSelectedVideoUrl(result.urls[0]);
+        setIsVideoPlayerOpen(true);
         toast({
-          title: "Información del Enlace",
-          description: result.reason,
+          title: "Fuente de video encontrada",
+          description: "Reproduciendo desde el primer servidor disponible.",
         });
       } else {
         throw new Error(result.reason || 'No se pudo obtener el video.');
@@ -66,12 +57,6 @@ export function SeriesDetails({ series }: { series: Series }) {
       setIsLoading(false);
     }
   };
-  
-  const handleServerSelection = (url: string) => {
-    setSelectedVideoUrl(url);
-    setIsVideoPlayerOpen(true);
-    setIsServerSelectionOpen(false);
-  }
   
   const handleWatchTrailer = () => {
     if (trailer) {
@@ -97,32 +82,6 @@ export function SeriesDetails({ series }: { series: Series }) {
             </Button>
         )}
       </div>
-
-      {/* Server Selection Dialog */}
-      <Dialog open={isServerSelectionOpen} onOpenChange={setIsServerSelectionOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Selecciona un servidor</DialogTitle>
-            <DialogDescription>
-              Se encontraron varias opciones de video. Elige una para reproducir. Si una no funciona, prueba con otra.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
-            {videoUrls?.map((url, index) => (
-              <Button
-                key={url}
-                variant="outline"
-                className="justify-start text-base py-6"
-                onClick={() => handleServerSelection(url)}
-              >
-                <Tv className="mr-3 h-5 w-5" />
-                Servidor {index + 1}
-              </Button>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
-
 
       {/* Video Player Dialog */}
       {selectedVideoUrl && (
