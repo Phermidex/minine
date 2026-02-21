@@ -1,4 +1,4 @@
-import type { Movie, Series } from '@/types/tmdb';
+import type { Movie, Series, Season, Episode } from '@/types/tmdb';
 
 const API_KEY = process.env.TMDB_API_KEY;
 const BASE_URL = 'https://api.themoviedb.org/3';
@@ -51,6 +51,25 @@ const normalizeMovie = (movie: any): Movie => ({
   external_ids: movie.external_ids,
 });
 
+const normalizeSeason = (season: any): Season => ({
+    air_date: season.air_date,
+    episode_count: season.episode_count,
+    id: season.id,
+    name: season.name,
+    overview: season.overview,
+    poster_path: buildImageUrl(season.poster_path, 'w500'),
+    season_number: season.season_number,
+});
+
+const normalizeEpisode = (episode: any): Episode => ({
+    id: episode.id,
+    name: episode.name,
+    overview: episode.overview,
+    still_path: buildImageUrl(episode.still_path, 'w500'),
+    episode_number: episode.episode_number,
+    season_number: episode.season_number,
+});
+
 const normalizeSeries = (series: any): Series => ({
     id: series.id,
     name: series.name,
@@ -62,6 +81,9 @@ const normalizeSeries = (series: any): Series => ({
     genre_ids: series.genre_ids,
     videos: series.videos,
     external_ids: series.external_ids,
+    seasons: series.seasons?.map(normalizeSeason),
+    number_of_seasons: series.number_of_seasons,
+    number_of_episodes: series.number_of_episodes,
 });
 
 const normalizeSeriesToMovie = (series: any): Movie => ({
@@ -109,6 +131,12 @@ export async function getPopularSeries(page = 1): Promise<{ movies: Movie[]; has
 export async function getSeries(id: string | number): Promise<Series | undefined> {
     const data = await fetchFromTMDB(`tv/${id}`, { append_to_response: 'videos,external_ids' });
     return data ? normalizeSeries(data) : undefined;
+}
+
+export async function getSeasonEpisodes(tvId: string | number, seasonNumber: number): Promise<Episode[]> {
+    const data = await fetchFromTMDB(`tv/${tvId}/season/${seasonNumber}`);
+    if (!data || !data.episodes) return [];
+    return data.episodes.map(normalizeEpisode);
 }
 
 export async function getSeriesByGenre(genreId: number): Promise<Movie[]> {

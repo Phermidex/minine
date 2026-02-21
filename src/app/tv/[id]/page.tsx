@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { getSeries } from '@/lib/tmdb';
 import { Header } from '@/components/header';
 import { SeriesDetails } from '@/components/series-details';
-import { Star } from 'lucide-react';
+import { Star, Tv } from 'lucide-react';
 
 export default async function TVPage({ params }: { params: { id: string } }) {
   let series = await getSeries(params.id);
@@ -63,19 +63,25 @@ export default async function TVPage({ params }: { params: { id: string } }) {
               <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl font-headline mb-2">
                 {series.name}
               </h1>
-              <div className="flex items-center gap-4 text-muted-foreground mb-4">
+              <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-4">
                 <span>{series.first_air_date ? series.first_air_date.split('-')[0] : 'N/A'}</span>
                 <div className="flex items-center gap-1">
                   <Star className="w-4 h-4 text-primary fill-primary" />
                   <span>{series.vote_average.toFixed(1)}</span>
                 </div>
+                {series.number_of_seasons && (
+                    <div className="flex items-center gap-1">
+                        <Tv className="w-4 h-4" />
+                        <span>{series.number_of_seasons} Temporada(s)</span>
+                    </div>
+                )}
               </div>
               <p className="max-w-prose text-foreground/80 mb-6">{series.overview}</p>
-              
-              <SeriesDetails series={series} />
-
             </div>
           </div>
+        </div>
+        <div className="container px-4 md:px-6 lg:px-8 py-8">
+            <SeriesDetails series={series} />
         </div>
       </main>
     </div>

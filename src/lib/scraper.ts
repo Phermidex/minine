@@ -5,34 +5,29 @@
  */
 import type { ContentType } from '@/types';
 
-export async function scrapeVideoUrls(contentType: ContentType, contentId: string, imdbId?: string | null): Promise<string[]> {
+export async function scrapeVideoUrls(contentType: ContentType, contentId: string, imdbId?: string | null, season?: number, episode?: number): Promise<string[]> {
   const tmdbId = contentId;
   const providers: string[] = [];
 
-  // Smashy.stream a veces da problemas de "sandbox", pero puede tener buen soporte en español.
-  // Lo ponemos primero como solicitó el usuario.
-  if (imdbId) {
-    if (contentType === 'series') {
-      providers.push(`https://player.smashy.stream/tv/${imdbId}`);
-    } else {
-      providers.push(`https://player.smashy.stream/movie/${imdbId}`);
-    }
-  }
-
-  // Lista de proveedores secundarios.
-  // vidsrc.to y vidsrc.pro suelen ser buenas opciones.
   if (contentType === 'series') {
-    providers.push(
-      `https://vidsrc.to/embed/tv/${tmdbId}`,
-      `https://vidsrc.pro/embed/tv/${tmdbId}`,
-      `https://www.2embed.cc/embedtv/${tmdbId}`
-    );
+    if (!season || !episode) return [];
+    
+    // Server order: 2embed, vidsrc.to, vidsrc.pro, smashy
+    providers.push(`https://www.2embed.cc/embedtv/${tmdbId}&s=${season}&e=${episode}`);
+    providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
+    providers.push(`https://vidsrc.pro/embed/tv/${tmdbId}/${season}/${episode}`);
+    if (imdbId) {
+      providers.push(`https://player.smashy.stream/tv/${imdbId}?s=${season}&e=${episode}`);
+    }
   } else { // 'movie'
     providers.push(
+      `https://www.2embed.cc/embed/${tmdbId}`,
       `https://vidsrc.to/embed/movie/${tmdbId}`,
-      `https://vidsrc.pro/embed/movie/${tmdbId}`,
-      `https://www.2embed.cc/embed/${tmdbId}`
+      `https://vidsrc.pro/embed/movie/${tmdbId}`
     );
+    if (imdbId) {
+      providers.push(`https://player.smashy.stream/movie/${imdbId}`);
+    }
   }
 
   return providers;

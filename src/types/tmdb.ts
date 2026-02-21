@@ -24,6 +24,26 @@ export interface Movie {
   };
 }
 
+export interface Season {
+  air_date: string | null;
+  episode_count: number;
+  id: number;
+  name: string;
+  overview: string;
+  poster_path: string;
+  season_number: number;
+}
+
+export interface Episode {
+  id: number;
+  name: string;
+  overview: string;
+  still_path: string;
+  episode_number: number;
+  season_number: number;
+}
+
+
 export interface Series {
   id: number;
   name: string;
@@ -39,4 +59,7 @@ export interface Series {
   external_ids?: {
     imdb_id?: string | null;
   };
+  seasons?: Season[];
+  number_of_seasons?: number;
+  number_of_episodes?: number;
 }
