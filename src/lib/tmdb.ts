@@ -116,11 +116,16 @@ const mockMovies: Movie[] = [
   },
 ];
 
+const MOVIES_PER_PAGE = 8;
+
 // Mock API functions
-export async function getPopularMovies(): Promise<Movie[]> {
+export async function getPopularMovies(page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 500));
-  return mockMovies;
+  const start = (page - 1) * MOVIES_PER_PAGE;
+  const end = start + MOVIES_PER_PAGE;
+  const movies = mockMovies.slice(start, end);
+  return { movies, hasMore: end < mockMovies.length };
 }
 
 export async function getMovie(id: string | number): Promise<Movie | undefined> {
@@ -129,9 +134,13 @@ export async function getMovie(id: string | number): Promise<Movie | undefined> 
   return mockMovies.find(movie => movie.id === movieId);
 }
 
-export async function searchMovies(query: string): Promise<Movie[]> {
+export async function searchMovies(query: string, page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
   await new Promise(resolve => setTimeout(resolve, 500));
-  return mockMovies.filter(movie =>
+  const filtered = mockMovies.filter(movie =>
     movie.title.toLowerCase().includes(query.toLowerCase())
   );
+  const start = (page - 1) * MOVIES_PER_PAGE;
+  const end = start + MOVIES_PER_PAGE;
+  const movies = filtered.slice(start, end);
+  return { movies, hasMore: end < filtered.length };
 }

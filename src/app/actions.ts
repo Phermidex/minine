@@ -4,6 +4,8 @@ import { getCachedVideo, setCachedVideo } from '@/lib/cache';
 import { scrapeVideoUrl } from '@/lib/scraper';
 import { intelligentLinkFreshener } from '@/ai/flows/intelligent-link-freshener';
 import type { UserFreshnessPreference, ContentType } from '@/types';
+import { getPopularMovies, searchMovies } from '@/lib/tmdb';
+import type { Movie } from '@/types/tmdb';
 
 interface GetVideoParams {
   contentId: string;
@@ -67,4 +69,11 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
       reason: 'No se pudo obtener un nuevo enlace de video. Por favor, inténtalo de nuevo más tarde.'
     };
   }
+}
+
+export async function getMoreMovies({ query, page }: { query: string; page: number }): Promise<{ movies: Movie[], hasMore: boolean }> {
+  if (query) {
+    return searchMovies(query, page);
+  }
+  return getPopularMovies(page);
 }

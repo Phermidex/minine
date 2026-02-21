@@ -1,11 +1,8 @@
-import Link from 'next/link';
-import { Suspense } from 'react';
 import { getPopularMovies, searchMovies } from '@/lib/tmdb';
-import { MovieCard, MovieCardSkeleton } from '@/components/movie-card';
 import { Header } from '@/components/header';
-import { Search } from 'lucide-react';
+import { MovieList } from '@/components/movie-list';
 
-export default function Home({
+export default async function Home({
   searchParams,
 }: {
   searchParams?: {
@@ -13,6 +10,10 @@ export default function Home({
   };
 }) {
   const query = searchParams?.query || '';
+  const page = 1;
+  const initialData = await (query
+    ? searchMovies(query, page)
+    : getPopularMovies(page));
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -26,46 +27,13 @@ export default function Home({
             Explora un mundo de películas y series.
           </p>
         </div>
-        <Suspense key={query} fallback={<MovieGridSkeleton />}>
-          <MovieGrid query={query} />
-        </Suspense>
+        <MovieList
+          key={query}
+          initialMovies={initialData.movies}
+          query={query}
+          hasMoreInitially={initialData.hasMore}
+        />
       </main>
-    </div>
-  );
-}
-
-async function MovieGrid({ query }: { query: string }) {
-  const movies = await (query ? searchMovies(query) : getPopularMovies());
-
-  if (movies.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center text-center py-20">
-        <Search className="w-16 h-16 text-muted-foreground mb-4" />
-        <h2 className="text-2xl font-bold mb-2">No se encontraron resultados</h2>
-        <p className="text-muted-foreground">
-          Intenta con otra búsqueda.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
-      {movies.map((movie) => (
-        <Link href={`/movie/${movie.id}`} key={movie.id} className="group">
-          <MovieCard movie={movie} />
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-function MovieGridSkeleton() {
-  return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
-      {Array.from({ length: 12 }).map((_, i) => (
-        <MovieCardSkeleton key={i} />
-      ))}
     </div>
   );
 }
