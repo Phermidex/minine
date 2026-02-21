@@ -72,7 +72,7 @@ const normalizeSeriesToMovie = (series: any): Movie => ({
 
 // Movie Functions
 export async function getPopularMovies(page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
-  const data = await fetchFromTMDB('movie/popular', { page: page.toString() });
+  const data = await fetchFromTMDB('movie/popular', { page: page.toString(), region: 'MX' });
   if (!data) return { movies: [], hasMore: false };
 
   return {
@@ -87,7 +87,7 @@ export async function getMovie(id: string | number): Promise<Movie | undefined> 
 }
 
 export async function getMoviesByGenre(genreId: number): Promise<Movie[]> {
-    const data = await fetchFromTMDB('discover/movie', { with_genres: genreId.toString(), page: '1' });
+    const data = await fetchFromTMDB('discover/movie', { with_genres: genreId.toString(), page: '1', region: 'MX' });
     if (!data) return [];
     return data.results.slice(0, 15).map(normalizeMovie);
 }
@@ -95,7 +95,7 @@ export async function getMoviesByGenre(genreId: number): Promise<Movie[]> {
 
 // Series Functions
 export async function getPopularSeries(page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
-    const data = await fetchFromTMDB('tv/popular', { page: page.toString() });
+    const data = await fetchFromTMDB('tv/popular', { page: page.toString(), region: 'MX' });
     if (!data) return { movies: [], hasMore: false };
   
     return {
@@ -110,7 +110,7 @@ export async function getSeries(id: string | number): Promise<Series | undefined
 }
 
 export async function getSeriesByGenre(genreId: number): Promise<Movie[]> {
-    const data = await fetchFromTMDB('discover/tv', { with_genres: genreId.toString(), page: '1' });
+    const data = await fetchFromTMDB('discover/tv', { with_genres: genreId.toString(), page: '1', region: 'MX' });
     if (!data) return [];
     return data.results.slice(0, 15).map(normalizeSeriesToMovie);
 }
@@ -126,7 +126,7 @@ export async function getTrending(media_type: 'all' | 'movie' | 'tv' = 'all', ti
 }
 
 export async function searchMulti(query: string, page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
-  const data = await fetchFromTMDB('search/multi', { query, page: page.toString() });
+  const data = await fetchFromTMDB('search/multi', { query, page: page.toString(), region: 'MX' });
   if (!data) return { movies: [], hasMore: false };
 
   const moviesAndSeries = data.results
