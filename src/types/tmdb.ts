@@ -14,6 +14,7 @@ export interface Movie {
   backdrop_path: string;
   vote_average: number;
   release_date: string;
+  genre_ids?: number[];
   videos?: {
     results: Video[];
   };

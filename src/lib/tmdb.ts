@@ -5,6 +5,28 @@ import placeholderData from '@/lib/placeholder-images.json';
 // const API_KEY = 'YOUR_TMDB_API_KEY'; 
 // const BASE_URL = 'https://api.themoviedb.org/3';
 
+export const mockGenres = [
+  { id: 28, name: 'Acción' },
+  { id: 12, name: 'Aventura' },
+  { id: 16, name: 'Animación' },
+  { id: 35, name: 'Comedia' },
+  { id: 80, name: 'Crimen' },
+  { id: 99, name: 'Documental' },
+  { id: 18, name: 'Drama' },
+  { id: 10751, name: 'Familiar' },
+  { id: 14, name: 'Fantasía' },
+  { id: 36, name: 'Historia' },
+  { id: 27, name: 'Terror' },
+  { id: 10402, name: 'Música' },
+  { id: 9648, name: 'Misterio' },
+  { id: 10749, name: 'Romance' },
+  { id: 878, name: 'Ciencia ficción' },
+  { id: 10770, name: 'Película de TV' },
+  { id: 53, name: 'Suspense' },
+  { id: 10752, name: 'Bélica' },
+  { id: 37, name: 'Western' },
+];
+
 const mockMovies: Movie[] = [
   {
     id: 1,
@@ -14,6 +36,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg1/1280/720',
     vote_average: 8.5,
     release_date: '2024-05-15',
+    genre_ids: [878, 28],
     videos: {
       results: [
         { id: '1a', key: 'dQw4w9WgXcQ', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' },
@@ -29,6 +52,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg2/1280/720',
     vote_average: 7.9,
     release_date: '2024-03-22',
+    genre_ids: [14, 12],
     videos: {
       results: [
         { id: '2a', key: 's_p8hCrm2ao', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
@@ -43,6 +67,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg3/1280/720',
     vote_average: 8.1,
     release_date: '2024-06-01',
+    genre_ids: [53, 80],
     videos: { results: [] }
   },
   {
@@ -53,6 +78,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg4/1280/720',
     vote_average: 8.8,
     release_date: '2023-11-10',
+    genre_ids: [878, 9648],
      videos: {
       results: [
         { id: '4a', key: 'XtFI7A-1E3s', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
@@ -67,6 +93,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg5/1280/720',
     vote_average: 7.5,
     release_date: '2024-01-19',
+    genre_ids: [12, 28],
     videos: {
       results: [
         { id: '5a', key: 'r_pUE7Oc_kU', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
@@ -81,6 +108,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg6/1280/720',
     vote_average: 7.2,
     release_date: '2024-02-14',
+    genre_ids: [35],
     videos: {
       results: [
         { id: '6a', key: 'h3MuIUNd5I4', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
@@ -95,6 +123,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg7/1280/720',
     vote_average: 8.3,
     release_date: '2024-04-05',
+    genre_ids: [10749, 18],
     videos: {
       results: [
         { id: '7a', key: '3WO6t0-jGsc', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
@@ -109,6 +138,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg8/1280/720',
     vote_average: 7.8,
     release_date: '2023-12-25',
+    genre_ids: [878, 27],
     videos: {
       results: [
         { id: '8a', key: 'gYYdwA0lC9M', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
@@ -123,6 +153,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg9/1280/720',
     vote_average: 8.9,
     release_date: '2024-07-12',
+    genre_ids: [18, 10402],
     videos: {
       results: [
         { id: '9a', key: 'A52--5c3A9E', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
@@ -137,6 +168,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg10/1280/720',
     vote_average: 7.6,
     release_date: '2024-08-02',
+    genre_ids: [12, 10751],
     videos: {
       results: [
         { id: '10a', key: 'Ua2pxiL_O2M', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
@@ -151,6 +183,7 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg11/1280/720',
     vote_average: 8.0,
     release_date: '2024-09-20',
+    genre_ids: [18, 878],
     videos: {
       results: [
         { id: '11a', key: 'oNqI3Yq_N8E', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
@@ -165,11 +198,34 @@ const mockMovies: Movie[] = [
     backdrop_path: 'https://picsum.photos/seed/bg12/1280/720',
     vote_average: 8.6,
     release_date: '2024-10-18',
+    genre_ids: [9648, 53, 878],
     videos: {
       results: [
         { id: '12a', key: 'E7zG3a3cl34', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
       ]
     }
+  },
+  {
+    id: 13,
+    title: 'Pesadilla en la cabaña',
+    overview: 'Un grupo de amigos de vacaciones en una cabaña remota se da cuenta de que no están solos.',
+    poster_path: 'https://picsum.photos/seed/p13/500/750',
+    backdrop_path: 'https://picsum.photos/seed/bg13/1280/720',
+    vote_average: 7.1,
+    release_date: '2024-10-25',
+    genre_ids: [27, 53],
+    videos: { results: [{ id: '13a', key: 'ABC...', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }] }
+  },
+  {
+    id: 14,
+    title: 'Amor en París',
+    overview: 'Dos extraños se conocen en París y pasan un día inolvidable juntos, sin saber si se volverán a ver.',
+    poster_path: 'https://picsum.photos/seed/p14/500/750',
+    backdrop_path: 'https://picsum.photos/seed/bg14/1280/720',
+    vote_average: 8.2,
+    release_date: '2024-02-14',
+    genre_ids: [10749, 18],
+    videos: { results: [{ id: '14a', key: 'ABC...', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }] }
   },
 ];
 
@@ -207,4 +263,14 @@ export async function searchMovies(query: string, page = 1): Promise<{ movies: M
   const end = start + MOVIES_PER_PAGE;
   const movies = filtered.slice(start, end);
   return { movies, hasMore: end < filtered.length };
+}
+
+export async function getMoviesByGenre(genreId: number): Promise<Movie[]> {
+  await new Promise(resolve => setTimeout(resolve, 400));
+  return mockMovies.filter(movie => movie.genre_ids?.includes(genreId));
+}
+
+export async function getGenres(): Promise<{id: number, name: string}[]> {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return mockGenres;
 }

@@ -23,6 +23,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getVideo } from '@/app/actions';
 import type { Movie } from '@/types/tmdb';
 import type { UserFreshnessPreference } from '@/types';
+import { useRecentlyWatched } from '@/hooks/use-recently-watched';
 
 export function MovieDetails({ movie }: { movie: Movie }) {
   const [preference, setPreference] = useState<UserFreshnessPreference>('moderate');
@@ -33,10 +34,12 @@ export function MovieDetails({ movie }: { movie: Movie }) {
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
   const [isTrailerPlayerOpen, setIsTrailerPlayerOpen] = useState(false);
   const { toast } = useToast();
+  const { addMovie } = useRecentlyWatched();
 
   const trailer = movie.videos?.results.find(v => v.type === 'Trailer' && v.site === 'YouTube');
 
   const handleWatch = async () => {
+    addMovie(movie);
     setIsLoading(true);
     try {
       const result = await getVideo({
