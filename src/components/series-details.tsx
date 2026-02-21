@@ -2,31 +2,27 @@
 
 import { useState } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Loader2, Video } from 'lucide-react';
+import { Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { VideoPlayer } from '@/components/video-player';
 import { TrailerPlayer } from '@/components/trailer-player';
 import { useToast } from '@/hooks/use-toast';
-import { getSeasonEpisodesAction, getVideo, incrementViewCount } from '@/app/actions';
+import { getSeasonEpisodesAction } from '@/app/actions';
 import type { Series, Episode } from '@/types/tmdb';
-import { useRecentlyWatched } from '@/hooks/use-recently-watched';
 import { EpisodeCard } from './episode-card';
 import { Skeleton } from './ui/skeleton';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 export function SeriesDetails({ series }: { series: Series }) {
   const [activeSeason, setActiveSeason] = useState<string | undefined>();
   const [episodes, setEpisodes] = useState<Record<number, Episode[]>>({});
   const [loadingEpisodes, setLoadingEpisodes] = useState<Record<number, boolean>>({});
 
-  const [isLoadingVideo, setIsLoadingVideo] = useState(false);
-  const [currentEpisode, setCurrentEpisode] = useState<{season: number, episode: number} | null>(null);
-  const [videoUrls, setVideoUrls] = useState<string[] | null>(null);
-  const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
+  const [loadingEpisode, setLoadingEpisode] = useState<{season: number, episode: number} | null>(null);
   const [isTrailerPlayerOpen, setIsTrailerPlayerOpen] = useState(false);
   
   const { toast } = useToast();
-  const { addMovie } = useRecentlyWatched();
+  const router = useRouter();
 
   const trailer = series.videos?.results.find(v => v.type === 'Trailer' && v.site === 'YouTube');
 
@@ -56,48 +52,18 @@ export function SeriesDetails({ series }: { series: Series }) {
     }
   };
 
-  const handleWatchEpisode = async (season: number, episode: number) => {
-    addMovie({
-        ...series,
-        title: series.name,
-        release_date: series.first_air_date,
-        media_type: 'tv'
-    });
-    incrementViewCount(series.id.toString(), 'tv', series.name);
+  const handleWatchEpisode = (season: number, episode: number) => {
+    setLoadingEpisode({ season, episode });
     
-    setIsLoadingVideo(true);
-    setCurrentEpisode({ season, episode });
-
-    try {
-      const result = await getVideo({
-        contentId: series.id.toString(),
-        contentType: 'series',
-        imdbId: series.external_ids?.imdb_id,
-        season: season,
-        episode: episode
-      });
-
-      if (result.urls && result.urls.length > 0) {
-        setVideoUrls(result.urls);
-        setIsVideoPlayerOpen(true);
-        toast({
-          title: "Fuentes de video encontradas",
-          description: "Reproduciendo desde el primer servidor disponible.",
-          duration: 3000,
-        });
-      } else {
-        throw new Error(result.reason || 'No se pudo obtener el video.');
-      }
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Ocurrió un error desconocido.';
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: errorMessage,
-      });
-    } finally {
-      setIsLoadingVideo(false);
+    const searchParams = new URLSearchParams();
+    searchParams.set('title', series.name);
+    if (series.external_ids?.imdb_id) {
+        searchParams.set('imdbId', series.external_ids.imdb_id);
     }
+    searchParams.set('season', season.toString());
+    searchParams.set('episode', episode.toString());
+
+    router.push(`/watch/series/${series.id}?${searchParams.toString()}`);
   };
   
   const handleWatchTrailer = () => {
@@ -105,10 +71,6 @@ export function SeriesDetails({ series }: { series: Series }) {
       setIsTrailerPlayerOpen(true);
     }
   };
-
-  const videoPlayerTitle = currentEpisode 
-    ? `${series.name} - T${currentEpisode.season}:E${currentEpisode.episode}`
-    : series.name;
 
   return (
     <>
@@ -165,7 +127,7 @@ export function SeriesDetails({ series }: { series: Series }) {
                       key={episode.id} 
                       episode={episode}
                       onWatch={handleWatchEpisode}
-                      isLoading={isLoadingVideo && currentEpisode?.season === episode.season_number && currentEpisode?.episode === episode.episode_number}
+                      isLoading={loadingEpisode?.season === episode.season_number && loadingEpisode?.episode === episode.episode_number}
                     />
                   ))}
                 </div>
@@ -174,15 +136,6 @@ export function SeriesDetails({ series }: { series: Series }) {
           </AccordionItem>
         ))}
       </Accordion>
-
-      {videoUrls && videoUrls.length > 0 && (
-        <VideoPlayer
-          isOpen={isVideoPlayerOpen}
-          onOpenChange={setIsVideoPlayerOpen}
-          urls={videoUrls}
-          title={videoPlayerTitle}
-        />
-      )}
 
       <TrailerPlayer
         isOpen={isTrailerPlayerOpen}

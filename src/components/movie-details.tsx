@@ -3,64 +3,25 @@
 import { useState } from 'react';
 import { Loader2, PlayCircle, Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { VideoPlayer } from '@/components/video-player';
 import { TrailerPlayer } from '@/components/trailer-player';
-import { useToast } from '@/hooks/use-toast';
-import { getVideo, incrementViewCount } from '@/app/actions';
 import type { Movie } from '@/types/tmdb';
-import { useRecentlyWatched } from '@/hooks/use-recently-watched';
-import { setCachedVideo } from '@/lib/cache';
+import { useRouter } from 'next/navigation';
 
 export function MovieDetails({ movie }: { movie: Movie }) {
   const [isLoading, setIsLoading] = useState(false);
-  const [videoUrls, setVideoUrls] = useState<string[] | null>(null);
-  const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
   const [isTrailerPlayerOpen, setIsTrailerPlayerOpen] = useState(false);
-  const { toast } = useToast();
-  const { addMovie } = useRecentlyWatched();
+  const router = useRouter();
 
   const trailer = movie.videos?.results.find(v => v.type === 'Trailer' && v.site === 'YouTube');
 
-  const handleWatch = async () => {
-    addMovie(movie);
-    incrementViewCount(movie.id.toString(), 'movie', movie.title);
-
+  const handleWatch = () => {
     setIsLoading(true);
-    try {
-      const result = await getVideo({
-        contentId: movie.id.toString(),
-        contentType: 'movie',
-        imdbId: movie.external_ids?.imdb_id,
-      });
-
-      if (result.fromScraping && result.urls) {
-        await setCachedVideo(movie.id.toString(), {
-          urls: result.urls,
-          scrapedAt: new Date().toISOString(),
-        });
-      }
-
-      if (result.urls && result.urls.length > 0) {
-        setVideoUrls(result.urls);
-        setIsVideoPlayerOpen(true);
-        toast({
-          title: "Fuentes de video encontradas",
-          description: "Reproduciendo desde el primer servidor disponible.",
-          duration: 3000,
-        });
-      } else {
-        throw new Error(result.reason || 'No se pudo obtener el video.');
-      }
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Ocurrió un error desconocido.';
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: errorMessage,
-      });
-    } finally {
-      setIsLoading(false);
+    const searchParams = new URLSearchParams();
+    searchParams.set('title', movie.title);
+    if(movie.external_ids?.imdb_id) {
+        searchParams.set('imdbId', movie.external_ids.imdb_id);
     }
+    router.push(`/watch/movie/${movie.id}?${searchParams.toString()}`);
   };
   
   const handleWatchTrailer = () => {
@@ -78,7 +39,7 @@ export function MovieDetails({ movie }: { movie: Movie }) {
           ) : (
             <PlayCircle className="mr-2 h-5 w-5" />
           )}
-          {isLoading ? 'Buscando...' : 'Ver Ahora'}
+          {isLoading ? 'Cargando...' : 'Ver Ahora'}
         </Button>
         {trailer && (
             <Button size="lg" variant="outline" onClick={handleWatchTrailer}>
@@ -87,16 +48,6 @@ export function MovieDetails({ movie }: { movie: Movie }) {
             </Button>
         )}
       </div>
-
-      {/* Video Player Dialog */}
-      {videoUrls && videoUrls.length > 0 && (
-        <VideoPlayer
-          isOpen={isVideoPlayerOpen}
-          onOpenChange={setIsVideoPlayerOpen}
-          urls={videoUrls}
-          title={movie.title}
-        />
-      )}
 
       {/* Trailer Player Dialog */}
       <TrailerPlayer

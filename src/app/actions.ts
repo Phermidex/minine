@@ -3,8 +3,8 @@
 import { getCachedVideo, setCachedVideo, getOverrideUrl } from '@/lib/cache';
 import { scrapeVideoUrls } from '@/lib/scraper';
 import type { ContentType } from '@/types';
-import { getPopularMovies, searchMulti, getSeasonEpisodes } from '@/lib/tmdb';
-import type { Movie, Episode } from '@/types/tmdb';
+import { getPopularMovies, searchMulti, getSeasonEpisodes, getMovie as getMovieFromTMDB, getSeries as getSeriesFromTMDB } from '@/lib/tmdb';
+import type { Movie, Episode, Series } from '@/types/tmdb';
 import { doc, updateDoc, increment, setDoc, getDoc, collection, query, orderBy, limit, getDocs, writeBatch, documentId, startAfter } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 import type { ContentData } from '@/types/firebase';
@@ -77,6 +77,14 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
 
 export async function getSeasonEpisodesAction(tvId: number, seasonNumber: number): Promise<Episode[]> {
   return getSeasonEpisodes(tvId, seasonNumber);
+}
+
+export async function getMovieAction(id: string): Promise<Movie | undefined> {
+    return getMovieFromTMDB(id);
+}
+
+export async function getSeriesAction(id: string): Promise<Series | undefined> {
+    return getSeriesFromTMDB(id);
 }
 
 export async function getMoreContent({ query, page }: { query: string; page: number }): Promise<{ movies: Movie[], hasMore: boolean }> {
