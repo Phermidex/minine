@@ -19,6 +19,9 @@ export interface Movie {
     results: Video[];
   };
   media_type?: 'movie' | 'tv';
+  external_ids?: {
+    imdb_id?: string | null;
+  };
 }
 
 export interface Series {
@@ -32,5 +35,8 @@ export interface Series {
   genre_ids?: number[];
   videos?: {
     results: Video[];
+  };
+  external_ids?: {
+    imdb_id?: string | null;
   };
 }

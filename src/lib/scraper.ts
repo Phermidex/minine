@@ -9,8 +9,8 @@
  */
 import type { ContentType } from '@/types';
 
-export async function scrapeVideoUrls(contentType: ContentType, contentId: string): Promise<string[]> {
-  console.log(`Simulando scraping de iframes para: ${contentType}: ${contentId}`);
+export async function scrapeVideoUrls(contentType: ContentType, contentId: string, imdbId?: string | null): Promise<string[]> {
+  console.log(`Simulando scraping de iframes para: ${contentType}: ${contentId} (IMDb: ${imdbId})`);
   
   // Simula el retardo de la red y el tiempo de scraping
   await new Promise(resolve => setTimeout(resolve, 1500));
@@ -18,26 +18,28 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
   console.log("Simulación de scraping completada.");
 
   // Basado en la información del usuario, simulamos la extracción de URLs de iframes.
-  // Estos son formatos de ejemplo. Un scraper real analizaría el HTML de un sitio como sololatino.net
-  // para encontrar estas URLs en etiquetas <iframe src="...">.
-  // Usamos el ID de TMDB (`contentId`) para que las URLs simuladas sean más realistas.
   const tmdbId = contentId;
+  const providers: string[] = [];
 
-  // Diferentes sitios tienen diferentes estructuras de URL para películas y series.
-  if (contentType === 'series') {
-    return [
-      `https://vidsrc.to/embed/tv/${tmdbId}`,
-      `https://vidsrc.me/embed/tv?tmdb_id=${tmdbId}`,
-      `https://www.2embed.cc/embedtv/${tmdbId}`, // Nota "embedtv" para series
-      `https://moviesapi.club/embed/tv-${tmdbId}`,
-    ];
+  // Añadir un proveedor similar al del usuario si tenemos el IMDb ID.
+  if (imdbId) {
+    providers.push(`https://embed69.org/f/${imdbId}`);
   }
 
-  // Por defecto, se devuelven URLs de películas
-  return [
-    `https://vidsrc.to/embed/movie/${tmdbId}`,
-    `https://vidsrc.me/embed/movie?tmdb_id=${tmdbId}`,
-    `https://www.2embed.cc/embed/${tmdbId}`,
-    `https://moviesapi.club/embed/${tmdbId}`,
-  ];
+  // Añadir otros proveedores de ejemplo.
+  if (contentType === 'series') {
+    providers.push(
+      `https://vidsrc.to/embed/tv/${tmdbId}`,
+      `https://vidsrc.me/embed/tv?tmdb_id=${tmdbId}`,
+      `https://www.2embed.cc/embedtv/${tmdbId}`
+    );
+  } else { // 'movie'
+    providers.push(
+      `https://vidsrc.to/embed/movie/${tmdbId}`,
+      `https://vidsrc.me/embed/movie?tmdb_id=${tmdbId}`,
+      `https://www.2embed.cc/embed/${tmdbId}`
+    );
+  }
+
+  return providers;
 }

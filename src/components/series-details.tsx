@@ -33,6 +33,7 @@ export function SeriesDetails({ series }: { series: Series }) {
       const result = await getVideo({
         contentId: series.id.toString(),
         contentType: 'series',
+        imdbId: series.external_ids?.imdb_id,
       });
 
       if (result.urls && result.urls.length > 0) {

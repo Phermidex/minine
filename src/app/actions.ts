@@ -9,6 +9,7 @@ import type { Movie } from '@/types/tmdb';
 interface GetVideoParams {
   contentId: string;
   contentType: ContentType;
+  imdbId?: string | null;
 }
 
 interface GetVideoResult {
@@ -17,7 +18,7 @@ interface GetVideoResult {
 }
 
 export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> {
-  const { contentId, contentType } = params;
+  const { contentId, contentType, imdbId } = params;
 
   const cachedData = await getCachedVideo(contentId);
 
@@ -30,7 +31,7 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
 
   // Scrape for a new link if no cache or cache is stale
   try {
-    const newUrls = await scrapeVideoUrls(contentType, contentId);
+    const newUrls = await scrapeVideoUrls(contentType, contentId, imdbId);
     
     if (!newUrls || newUrls.length === 0) {
         throw new Error('No se encontraron fuentes de video durante el raspado.');

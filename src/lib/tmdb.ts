@@ -48,6 +48,7 @@ const normalizeMovie = (movie: any): Movie => ({
   genre_ids: movie.genre_ids,
   videos: movie.videos,
   media_type: 'movie',
+  external_ids: movie.external_ids,
 });
 
 const normalizeSeries = (series: any): Series => ({
@@ -60,6 +61,7 @@ const normalizeSeries = (series: any): Series => ({
     first_air_date: series.first_air_date || '',
     genre_ids: series.genre_ids,
     videos: series.videos,
+    external_ids: series.external_ids,
 });
 
 const normalizeSeriesToMovie = (series: any): Movie => ({
@@ -82,7 +84,7 @@ export async function getPopularMovies(page = 1): Promise<{ movies: Movie[]; has
 }
 
 export async function getMovie(id: string | number): Promise<Movie | undefined> {
-  const data = await fetchFromTMDB(`movie/${id}`, { append_to_response: 'videos' });
+  const data = await fetchFromTMDB(`movie/${id}`, { append_to_response: 'videos,external_ids' });
   return data ? normalizeMovie(data) : undefined;
 }
 
@@ -105,7 +107,7 @@ export async function getPopularSeries(page = 1): Promise<{ movies: Movie[]; has
 }
 
 export async function getSeries(id: string | number): Promise<Series | undefined> {
-    const data = await fetchFromTMDB(`tv/${id}`, { append_to_response: 'videos' });
+    const data = await fetchFromTMDB(`tv/${id}`, { append_to_response: 'videos,external_ids' });
     return data ? normalizeSeries(data) : undefined;
 }
 

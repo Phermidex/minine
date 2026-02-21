@@ -27,6 +27,7 @@ export function MovieDetails({ movie }: { movie: Movie }) {
       const result = await getVideo({
         contentId: movie.id.toString(),
         contentType: 'movie',
+        imdbId: movie.external_ids?.imdb_id,
       });
 
       if (result.urls && result.urls.length > 0) {
