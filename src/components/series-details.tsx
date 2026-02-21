@@ -1,15 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, PlayCircle, Settings2, Tv, Video } from 'lucide-react';
+import { Loader2, PlayCircle, Tv, Video } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
@@ -22,11 +15,9 @@ import { TrailerPlayer } from '@/components/trailer-player';
 import { useToast } from '@/hooks/use-toast';
 import { getVideo } from '@/app/actions';
 import type { Series } from '@/types/tmdb';
-import type { UserFreshnessPreference } from '@/types';
 import { useRecentlyWatched } from '@/hooks/use-recently-watched';
 
 export function SeriesDetails({ series }: { series: Series }) {
-  const [preference, setPreference] = useState<UserFreshnessPreference>('moderate');
   const [isLoading, setIsLoading] = useState(false);
   const [videoUrls, setVideoUrls] = useState<string[] | null>(null);
   const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
@@ -52,7 +43,6 @@ export function SeriesDetails({ series }: { series: Series }) {
         contentId: series.id.toString(),
         title: series.name,
         contentType: 'series',
-        preference: preference,
       });
 
       if (result.urls && result.urls.length > 0) {
@@ -107,26 +97,6 @@ export function SeriesDetails({ series }: { series: Series }) {
             </Button>
         )}
       </div>
-
-      <div className="flex items-center gap-2 mt-6">
-        <Settings2 className="w-5 h-5 text-muted-foreground" />
-        <Select
-            onValueChange={(value: UserFreshnessPreference) => setPreference(value)}
-            defaultValue={preference}
-        >
-            <SelectTrigger className="w-[180px] bg-card">
-                <SelectValue placeholder="Preferencia de caché" />
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value="strict">Estricta</SelectItem>
-                <SelectItem value="moderate">Moderada</SelectItem>
-                <SelectItem value="lenient">Relajada</SelectItem>
-            </SelectContent>
-        </Select>
-      </div>
-      <p className="text-xs text-muted-foreground mt-2 max-w-sm">
-        La preferencia de caché determina cuán reciente debe ser el enlace del video.
-      </p>
 
       {/* Server Selection Dialog */}
       <Dialog open={isServerSelectionOpen} onOpenChange={setIsServerSelectionOpen}>

@@ -2,8 +2,7 @@
 
 import { getCachedVideo, setCachedVideo } from '@/lib/cache';
 import { scrapeVideoUrls } from '@/lib/scraper';
-import { intelligentLinkFreshener } from '@/ai/flows/intelligent-link-freshener';
-import type { UserFreshnessPreference, ContentType } from '@/types';
+import type { ContentType } from '@/types';
 import { getPopularMovies, searchMulti } from '@/lib/tmdb';
 import type { Movie } from '@/types/tmdb';
 
@@ -11,7 +10,6 @@ interface GetVideoParams {
   contentId: string;
   title: string;
   contentType: ContentType;
-  preference: UserFreshnessPreference;
 }
 
 interface GetVideoResult {
@@ -20,33 +18,15 @@ interface GetVideoResult {
 }
 
 export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> {
-  const { contentId, title, contentType, preference } = params;
+  const { contentId, title } = params;
 
   const cachedData = await getCachedVideo(contentId);
 
   if (cachedData && cachedData.urls.length > 0) {
-    try {
-      const freshnessCheck = await intelligentLinkFreshener({
-        cachedLinkUrl: cachedData.urls[0], // Use the first URL for the freshness check
-        lastScrapedAt: cachedData.scrapedAt,
-        contentTitle: title,
-        contentType: contentType,
-        userFreshnessPreference: preference,
-      });
-
-      if (freshnessCheck.isFresh) {
-        return {
-          urls: cachedData.urls,
-          reason: `Usando enlaces de caché. ${freshnessCheck.reason}`,
-        };
-      } else {
-         // Fall through to rescrape
-         console.log('AI recommended rescrape:', freshnessCheck.reason);
-      }
-    } catch (aiError) {
-      console.error("AI freshness check failed:", aiError);
-      // Fallback: if AI fails, proceed to rescrape but log the error.
-    }
+    return {
+      urls: cachedData.urls,
+      reason: 'Usando enlaces de caché.',
+    };
   }
 
   // Scrape for a new link if no cache or cache is stale
