@@ -53,7 +53,7 @@ export function VideoPlayer({ isOpen, onOpenChange, urls, title }: VideoPlayerPr
             <DialogHeader className="mb-4">
                 <DialogTitle className="text-white">{title}</DialogTitle>
                 <DialogDescription>
-                    Si el video no carga, prueba con otro servidor.
+                    Si el video no carga o está en otro idioma, prueba con otro servidor. El idioma depende del proveedor.
                 </DialogDescription>
             </DialogHeader>
             <div className="flex flex-wrap gap-2">
