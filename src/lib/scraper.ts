@@ -13,32 +13,33 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
   if (contentType === 'series') {
     if (!season || !episode) return [];
     
-    // Prioridad 1: Streamwish (requiere IMDb ID)
+    // Prioridad 1: vidsrc.me (agregador popular con opciones de idioma)
+    providers.push(`https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${season}&episode=${episode}`);
+
+    // Prioridad 2: vidsrc.to
+    providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
+    
+    // Prioridad 3: 2embed.to (otro agregador)
+    providers.push(`https://www.2embed.to/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}`);
+
+    // Prioridad 4: Streamwish (requiere IMDb ID, a veces es enlace directo)
     if (imdbId) {
         providers.push(`https://streamwish.to/e/${imdbId}?s=${season}&e=${episode}`);
     }
-    
-    // Fallbacks
-    providers.push(`https://www.2embed.to/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}`);
-    providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
-    providers.push(`https://vidsrc.pro/embed/tv/${tmdbId}/${season}/${episode}`);
-    if (imdbId) {
-      providers.push(`https://player.smashy.stream/tv/${imdbId}?s=${season}&e=${episode}`);
-    }
+
   } else { // 'movie'
-    // Prioridad 1: Streamwish (requiere IMDb ID)
+    // Prioridad 1: vidsrc.me (agregador popular con opciones de idioma)
+    providers.push(`https://vidsrc.me/embed/movie?tmdb=${tmdbId}`);
+
+    // Prioridad 2: vidsrc.to
+    providers.push(`https://vidsrc.to/embed/movie/${tmdbId}`);
+
+    // Prioridad 3: 2embed.to (otro agregador)
+    providers.push(`https://www.2embed.to/embed/tmdb/movie?id=${tmdbId}`);
+    
+    // Prioridad 4: Streamwish (requiere IMDb ID, a veces es enlace directo)
     if (imdbId) {
         providers.push(`https://streamwish.to/e/${imdbId}`);
-    }
-    
-    // Fallbacks
-    providers.push(
-      `https://www.2embed.to/embed/tmdb/movie?id=${tmdbId}`,
-      `https://vidsrc.to/embed/movie/${tmdbId}`,
-      `https://vidsrc.pro/embed/movie/${tmdbId}`
-    );
-    if (imdbId) {
-      providers.push(`https://player.smashy.stream/movie/${imdbId}`);
     }
   }
 
