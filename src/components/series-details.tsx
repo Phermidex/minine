@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getVideo } from '@/app/actions';
 import type { Series } from '@/types/tmdb';
 import { useRecentlyWatched } from '@/hooks/use-recently-watched';
+import { setCachedVideo } from '@/lib/cache';
 
 export function SeriesDetails({ series }: { series: Series }) {
   const [isLoading, setIsLoading] = useState(false);
@@ -35,6 +36,13 @@ export function SeriesDetails({ series }: { series: Series }) {
         contentType: 'series',
         imdbId: series.external_ids?.imdb_id,
       });
+
+      if (result.fromScraping && result.urls) {
+        await setCachedVideo(series.id.toString(), {
+          urls: result.urls,
+          scrapedAt: new Date().toISOString(),
+        });
+      }
 
       if (result.urls && result.urls.length > 0) {
         setSelectedVideoUrl(result.urls[0]);

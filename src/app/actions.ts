@@ -15,6 +15,7 @@ interface GetVideoParams {
 interface GetVideoResult {
   urls: string[] | null;
   reason: string;
+  fromScraping: boolean;
 }
 
 export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> {
@@ -26,6 +27,7 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
     return {
       urls: [overrideUrl],
       reason: 'Usando URL personalizada del administrador.',
+      fromScraping: false,
     };
   }
 
@@ -35,6 +37,7 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
     return {
       urls: cachedData.urls,
       reason: 'Usando enlaces de caché.',
+      fromScraping: false,
     };
   }
 
@@ -46,22 +49,19 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
         throw new Error('No se encontraron fuentes de video durante el raspado.');
     }
 
-    // 4. Store in Firestore cache
-    await setCachedVideo(contentId, {
-      urls: newUrls,
-      scrapedAt: new Date().toISOString(),
-    });
-
+    // 4. Client will store in Firestore cache.
     return {
       urls: newUrls,
       reason: 'Se obtuvieron nuevas fuentes de video.',
+      fromScraping: true,
     };
   } catch (scrapeError) {
     console.error("Scraping failed:", scrapeError);
     const message = scrapeError instanceof Error ? scrapeError.message : 'No se pudo obtener un nuevo enlace de video. Por favor, inténtalo de nuevo más tarde.';
     return {
       urls: null,
-      reason: message
+      reason: message,
+      fromScraping: false,
     };
   }
 }
