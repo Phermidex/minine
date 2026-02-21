@@ -21,8 +21,11 @@ service cloud.firestore {
     match /content/{contentId} {
       // Anyone can read the content data.
       allow read;
-      // Only admins can write to content data.
-      allow write: if isAdmin();
+      // Authenticated users can create documents for caching.
+      allow create: if request.auth != null;
+      // Admins can update any field. Other authenticated users can update cache fields
+      // but cannot change an override URL.
+      allow update: if request.auth != null && (isAdmin() || request.resource.data.overrideUrl == resource.data.overrideUrl);
     }
   }
 }
