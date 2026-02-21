@@ -44,6 +44,7 @@ export function MovieDetails({ movie }: { movie: Movie }) {
         toast({
           title: "Fuentes de video encontradas",
           description: "Reproduciendo desde el primer servidor disponible.",
+          duration: 3000,
         });
       } else {
         throw new Error(result.reason || 'No se pudo obtener el video.');

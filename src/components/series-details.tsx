@@ -48,8 +48,9 @@ export function SeriesDetails({ series }: { series: Series }) {
         setVideoUrls(result.urls);
         setIsVideoPlayerOpen(true);
         toast({
-          title: "Fuente de video encontrada",
+          title: "Fuentes de video encontradas",
           description: "Reproduciendo desde el primer servidor disponible.",
+          duration: 3000,
         });
       } else {
         throw new Error(result.reason || 'No se pudo obtener el video.');
