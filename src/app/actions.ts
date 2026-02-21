@@ -5,7 +5,7 @@ import { scrapeVideoUrls } from '@/lib/scraper';
 import type { ContentType } from '@/types';
 import { getPopularMovies, searchMulti, getSeasonEpisodes } from '@/lib/tmdb';
 import type { Movie, Episode } from '@/types/tmdb';
-import { doc, updateDoc, increment, setDoc, getDoc, collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
+import { doc, updateDoc, increment, setDoc, getDoc, collection, query, orderBy, limit, getDocs, writeBatch } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 import type { ContentData } from '@/types/firebase';
 
@@ -135,4 +135,95 @@ export async function getAdminDashboardData(): Promise<{ mostViewed: (ContentDat
         .filter(item => item.createdAt);
 
     return { mostViewed, recentlyAdded };
+}
+
+export async function setOverrideUrl(contentId: string, url: string): Promise<{ success: boolean; error?: string }> {
+  if (!firestore) return { success: false, error: 'Firestore no está inicializado' };
+
+  try {
+    const docRef = doc(firestore, 'content', contentId);
+    await setDoc(docRef, { overrideUrl: url }, { merge: true });
+    return { success: true };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : 'Ocurrió un error desconocido.';
+    console.error('Error setting override URL:', message);
+    return { success: false, error: message };
+  }
+}
+
+export async function exportContentToCsv(): Promise<string> {
+    if (!firestore) throw new Error("Firestore no está inicializado.");
+    
+    const contentRef = collection(firestore, 'content');
+    const contentSnap = await getDocs(contentRef);
+    
+    if (contentSnap.empty) {
+        return "id,title,media_type,overrideUrl\n";
+    }
+
+    const headers = "id,title,media_type,overrideUrl\n";
+    const rows = contentSnap.docs.map(doc => {
+        const data = doc.data() as ContentData;
+        const id = doc.id;
+        const title = data.title ? `"${data.title.replace(/"/g, '""')}"` : '';
+        const media_type = data.media_type || '';
+        const overrideUrl = data.overrideUrl || '';
+        return `${id},${title},${media_type},${overrideUrl}`;
+    }).join('\n');
+    
+    return headers + rows;
+}
+
+export async function importContentFromCsv(csvString: string): Promise<{success: boolean, error?: string, updatedCount?: number}> {
+    if (!firestore) return { success: false, error: "Firestore no está inicializado." };
+
+    const lines = csvString.trim().split('\n');
+    const headerLine = lines.shift()?.trim();
+    if (!headerLine) return { success: false, error: "Archivo CSV vacío o con formato incorrecto." };
+
+    const headers = headerLine.split(',');
+    
+    const idIndex = headers.indexOf('id');
+    const urlIndex = headers.indexOf('overrideUrl');
+    
+    if (idIndex === -1 || urlIndex === -1) {
+        return { success: false, error: 'El CSV debe contener las columnas "id" y "overrideUrl".' };
+    }
+
+    try {
+        let batch = writeBatch(firestore);
+        let opCount = 0;
+        let updatedCount = 0;
+        
+        for (const line of lines) {
+            if (!line.trim()) continue;
+
+            const values = line.split(',');
+            const contentId = values[idIndex]?.trim();
+            const overrideUrl = values[urlIndex]?.trim() || "";
+
+            if (contentId) {
+                const docRef = doc(firestore, 'content', contentId);
+                batch.set(docRef, { overrideUrl: overrideUrl }, { merge: true });
+                opCount++;
+                updatedCount++;
+            }
+
+            if (opCount === 499) {
+                await batch.commit();
+                batch = writeBatch(firestore);
+                opCount = 0;
+            }
+        }
+        
+        if (opCount > 0) {
+            await batch.commit();
+        }
+
+        return { success: true, updatedCount };
+    } catch(e) {
+        const error = e instanceof Error ? e.message : 'Error desconocido durante la importación.';
+        console.error('Error importing CSV', error);
+        return { success: false, error };
+    }
 }
