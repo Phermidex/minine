@@ -2,6 +2,7 @@
  * Genera URLs de incrustación de video de varios proveedores de terceros.
  * Para mayor fiabilidad, construimos las URL directamente utilizando
  * los puntos finales de API de incrustación conocidos de estos servicios.
+ * Se da prioridad a los proveedores que suelen ofrecer contenido en español.
  */
 import type { ContentType } from '@/types';
 
@@ -12,8 +13,8 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
   if (contentType === 'series') {
     if (!season || !episode) return [];
     
-    // Server order: 2embed, vidsrc.to, vidsrc.pro, smashy
-    providers.push(`https://www.2embed.cc/embedtv/${tmdbId}&s=${season}&e=${episode}`);
+    // Order: 2embed.to (good for spanish), vidsrc.to, vidsrc.pro, smashy
+    providers.push(`https://www.2embed.to/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}`);
     providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
     providers.push(`https://vidsrc.pro/embed/tv/${tmdbId}/${season}/${episode}`);
     if (imdbId) {
@@ -21,7 +22,7 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
     }
   } else { // 'movie'
     providers.push(
-      `https://www.2embed.cc/embed/${tmdbId}`,
+      `https://www.2embed.to/embed/tmdb/movie?id=${tmdbId}`,
       `https://vidsrc.to/embed/movie/${tmdbId}`,
       `https://vidsrc.pro/embed/movie/${tmdbId}`
     );
