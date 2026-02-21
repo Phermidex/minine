@@ -34,7 +34,7 @@ export function VideoPlayer({ isOpen, onOpenChange, url, title }: VideoPlayerPro
         <DialogHeader className="p-4 pt-2">
             <DialogTitle className="text-white">{title}</DialogTitle>
             <DialogDescription>
-                Disfruta de la película. Si un servidor no funciona, prueba con otro.
+                Disfruta de la película.
             </DialogDescription>
         </DialogHeader>
       </DialogContent>
