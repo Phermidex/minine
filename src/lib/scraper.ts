@@ -13,7 +13,12 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
   if (contentType === 'series') {
     if (!season || !episode) return [];
     
-    // Order: 2embed.to (good for spanish), vidsrc.to, vidsrc.pro, smashy
+    // Prioridad 1: Streamwish (requiere IMDb ID)
+    if (imdbId) {
+        providers.push(`https://streamwish.to/e/${imdbId}?s=${season}&e=${episode}`);
+    }
+    
+    // Fallbacks
     providers.push(`https://www.2embed.to/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}`);
     providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
     providers.push(`https://vidsrc.pro/embed/tv/${tmdbId}/${season}/${episode}`);
@@ -21,6 +26,12 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
       providers.push(`https://player.smashy.stream/tv/${imdbId}?s=${season}&e=${episode}`);
     }
   } else { // 'movie'
+    // Prioridad 1: Streamwish (requiere IMDb ID)
+    if (imdbId) {
+        providers.push(`https://streamwish.to/e/${imdbId}`);
+    }
+    
+    // Fallbacks
     providers.push(
       `https://www.2embed.to/embed/tmdb/movie?id=${tmdbId}`,
       `https://vidsrc.to/embed/movie/${tmdbId}`,
