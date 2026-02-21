@@ -1,27 +1,43 @@
 /**
- * MOCK SCRAPER
- * In a real application, this would use a headless browser (like Puppeteer or Playwright)
- * to scrape video URLs from a site like sololatino.net.
- * Running a headless browser in a serverless environment can be complex and costly,
- * so we are mocking the functionality here.
+ * MOCK SCRAPER (SIMULADOR DE SCRAPING)
+ * En una aplicación real, esto usaría un navegador sin cabeza (como Puppeteer o Playwright)
+ * para extraer las URLs de los videos de un sitio como sololatino.net.
+ * Ejecutar un navegador sin cabeza en un entorno sin servidor puede ser complejo y costoso,
+ * por lo que estamos simulando la funcionalidad aquí.
  * 
- * This function simulates the process and returns a list of iframe embed URLs for demonstration.
+ * Esta función simula el proceso y devuelve una lista de URLs de iframes para demostración.
  */
-export async function scrapeVideoUrls(title: string): Promise<string[]> {
-  console.log(`Simulating scraping for iframes for: ${title}`);
+import type { ContentType } from '@/types';
+
+export async function scrapeVideoUrls(title: string, contentType: ContentType, contentId: string): Promise<string[]> {
+  console.log(`Simulando scraping de iframes para: ${title} (${contentType}: ${contentId})`);
   
-  // Simulate network delay and scraping time
+  // Simula el retardo de la red y el tiempo de scraping
   await new Promise(resolve => setTimeout(resolve, 1500));
 
-  console.log("Scraping simulation complete.");
+  console.log("Simulación de scraping completada.");
 
-  // In a real scenario, these would be iframe URLs scraped from the site.
-  // We'll use a few different (but fake) embed URL formats for demonstration.
-  // In a real implementation, you might pass the movie's TMDB id.
+  // Basado en la información del usuario, simulamos la extracción de URLs de iframes.
+  // Estos son formatos de ejemplo. Un scraper real analizaría el HTML de un sitio como sololatino.net
+  // para encontrar estas URLs en etiquetas <iframe src="...">.
+  // Usamos el ID de TMDB (`contentId`) para que las URLs simuladas sean más realistas.
+  const tmdbId = contentId;
+
+  // Diferentes sitios tienen diferentes estructuras de URL para películas y series.
+  if (contentType === 'series') {
+    return [
+      `https://vidsrc.to/embed/tv/${tmdbId}`,
+      `https://vidsrc.me/embed/tv?tmdb_id=${tmdbId}`,
+      `https://www.2embed.cc/embedtv/${tmdbId}`, // Nota "embedtv" para series
+      `https://moviesapi.club/embed/tv-${tmdbId}`,
+    ];
+  }
+
+  // Por defecto, se devuelven URLs de películas
   return [
-    `https://vidsrc.to/embed/movie/tt0468569`, // A well-known movie ID for stability
-    `https://vidsrc.me/embed/movie?tmdb_id=155`,
-    `https://www.2embed.cc/embed/155`,
-    `https://moviesapi.club/embed/155`,
+    `https://vidsrc.to/embed/movie/${tmdbId}`,
+    `https://vidsrc.me/embed/movie?tmdb_id=${tmdbId}`,
+    `https://www.2embed.cc/embed/${tmdbId}`,
+    `https://moviesapi.club/embed/${tmdbId}`,
   ];
 }

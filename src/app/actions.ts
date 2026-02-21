@@ -18,7 +18,7 @@ interface GetVideoResult {
 }
 
 export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> {
-  const { contentId, title } = params;
+  const { contentId, title, contentType } = params;
 
   const cachedData = await getCachedVideo(contentId);
 
@@ -31,7 +31,7 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
 
   // Scrape for a new link if no cache or cache is stale
   try {
-    const newUrls = await scrapeVideoUrls(title);
+    const newUrls = await scrapeVideoUrls(title, contentType, contentId);
     
     if (!newUrls || newUrls.length === 0) {
         throw new Error('No se encontraron fuentes de video durante el raspado.');
