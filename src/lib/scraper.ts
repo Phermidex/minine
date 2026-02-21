@@ -9,10 +9,21 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
   const tmdbId = contentId;
   const providers: string[] = [];
 
-  // Construye URLs para varios proveedores de incrustación populares.
+  // Priorizamos proveedores que usan IMDb ID, ya que a menudo son más fiables
+  // para contenido específico y pueden tener mejores opciones de idioma, como español.
+  // Smashy.stream es una buena primera opción.
+  if (imdbId) {
+    if(contentType === 'series') {
+        // La sintaxis para smashy.stream puede requerir temporada/episodio,
+        // pero a menudo funciona con solo el ID para el primer episodio.
+        providers.push(`https://player.smashy.stream/tv/${imdbId}`);
+    } else {
+        providers.push(`https://player.smashy.stream/movie/${imdbId}`);
+    }
+  }
+
+  // A continuación, agregamos proveedores que usan TMDB ID como respaldo.
   // El reproductor de video del frontend probará cada uno hasta que encuentre uno que funcione.
-  
-  // Proveedores que usan TMDB ID
   if (contentType === 'series') {
     providers.push(
       `https://vidsrc.pro/embed/tv/${tmdbId}`,
@@ -25,17 +36,6 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
       `https://vidsrc.to/embed/movie/${tmdbId}`,
       `https://www.2embed.cc/embed/${tmdbId}`
     );
-  }
-
-  // Proveedores que usan IMDb ID, a menudo fiables para contenido más antiguo o más oscuro.
-  if (imdbId) {
-    if(contentType === 'series') {
-        // La sintaxis para smashy.stream puede requerir temporada/episodio,
-        // pero a menudo funciona con solo el ID para el primer episodio.
-        providers.push(`https://player.smashy.stream/tv/${imdbId}`);
-    } else {
-        providers.push(`https://player.smashy.stream/movie/${imdbId}`);
-    }
   }
 
   return providers;
