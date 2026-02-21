@@ -11,24 +11,9 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-let app: FirebaseApp;
-let auth: Auth;
-let firestore: Firestore;
+// Initialize Firebase for both server and client
+const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const auth: Auth = getAuth(app);
+const firestore: Firestore = getFirestore(app);
 
-if (typeof window !== 'undefined') {
-    if (!getApps().length) {
-        try {
-            app = initializeApp(firebaseConfig);
-        } catch (e) {
-            console.error('Failed to initialize Firebase app', e);
-        }
-    } else {
-        app = getApp();
-    }
-    auth = getAuth(app!);
-    firestore = getFirestore(app!);
-}
-
-
-// @ts-ignore
 export { app, auth, firestore };
