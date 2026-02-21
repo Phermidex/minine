@@ -5,17 +5,23 @@
  * Running a headless browser in a serverless environment can be complex and costly,
  * so we are mocking the functionality here.
  * 
- * This function simulates the process and returns a public domain video for demonstration.
+ * This function simulates the process and returns a list of iframe embed URLs for demonstration.
  */
-export async function scrapeVideoUrl(title: string): Promise<string> {
-  console.log(`Simulating scraping for: ${title}`);
+export async function scrapeVideoUrls(title: string): Promise<string[]> {
+  console.log(`Simulating scraping for iframes for: ${title}`);
   
   // Simulate network delay and scraping time
   await new Promise(resolve => setTimeout(resolve, 1500));
 
   console.log("Scraping simulation complete.");
 
-  // Return a URL to a public domain video for testing purposes.
-  // This is "Big Buck Bunny", a well-known open-source movie.
-  return 'https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4';
+  // In a real scenario, these would be iframe URLs scraped from the site.
+  // We'll use a few different (but fake) embed URL formats for demonstration.
+  // In a real implementation, you might pass the movie's TMDB id.
+  return [
+    `https://vidsrc.to/embed/movie/tt0468569`, // A well-known movie ID for stability
+    `https://vidsrc.me/embed/movie?tmdb_id=155`,
+    `https://www.2embed.cc/embed/155`,
+    `https://moviesapi.club/embed/155`,
+  ];
 }

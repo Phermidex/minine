@@ -20,21 +20,21 @@ export function VideoPlayer({ isOpen, onOpenChange, url, title }: VideoPlayerPro
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl w-full h-auto p-0 bg-black border-0">
         <div className="aspect-video w-full">
-          <video
+          <iframe
             className="w-full h-full"
-            controls
-            autoPlay
             src={url}
-            // Add a key to force re-render if the URL changes while the dialog is open
-            key={url} 
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            key={url}
           >
-            Tu navegador no soporta el elemento de video.
-          </video>
+            Tu navegador no soporta iframes.
+          </iframe>
         </div>
         <DialogHeader className="p-4 pt-2">
             <DialogTitle className="text-white">{title}</DialogTitle>
             <DialogDescription>
-                Disfruta de la película.
+                Disfruta de la película. Si un servidor no funciona, prueba con otro.
             </DialogDescription>
         </DialogHeader>
       </DialogContent>

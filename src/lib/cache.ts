@@ -6,7 +6,7 @@
  */
 
 interface CachedVideo {
-  url: string;
+  urls: string[];
   scrapedAt: string; // ISO string
 }
 
@@ -15,7 +15,7 @@ const videoCache = new Map<string, CachedVideo>();
 // Initialize with some old data to test the AI freshener
 const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 videoCache.set('4', {
-  url: 'https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4',
+  urls: ['https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4'],
   scrapedAt: oneWeekAgo,
 });
 

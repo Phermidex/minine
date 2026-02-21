@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, PlayCircle, Settings2 } from 'lucide-react';
+import { Loader2, PlayCircle, Settings2, Tv } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -10,6 +10,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { VideoPlayer } from '@/components/video-player';
 import { useToast } from '@/hooks/use-toast';
 import { getVideo } from '@/app/actions';
@@ -19,7 +26,9 @@ import type { UserFreshnessPreference } from '@/types';
 export function MovieDetails({ movie }: { movie: Movie }) {
   const [preference, setPreference] = useState<UserFreshnessPreference>('moderate');
   const [isLoading, setIsLoading] = useState(false);
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoUrls, setVideoUrls] = useState<string[] | null>(null);
+  const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
+  const [isServerSelectionOpen, setIsServerSelectionOpen] = useState(false);
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
   const { toast } = useToast();
 
@@ -33,9 +42,9 @@ export function MovieDetails({ movie }: { movie: Movie }) {
         preference: preference,
       });
 
-      if (result.url) {
-        setVideoUrl(result.url);
-        setIsVideoPlayerOpen(true);
+      if (result.urls && result.urls.length > 0) {
+        setVideoUrls(result.urls);
+        setIsServerSelectionOpen(true);
         toast({
           title: "Información del Enlace",
           description: result.reason,
@@ -54,6 +63,12 @@ export function MovieDetails({ movie }: { movie: Movie }) {
       setIsLoading(false);
     }
   };
+  
+  const handleServerSelection = (url: string) => {
+    setSelectedVideoUrl(url);
+    setIsVideoPlayerOpen(true);
+    setIsServerSelectionOpen(false);
+  }
 
   return (
     <>
@@ -87,11 +102,38 @@ export function MovieDetails({ movie }: { movie: Movie }) {
         La preferencia de caché determina cuán reciente debe ser el enlace del video.
       </p>
 
-      {videoUrl && (
+      {/* Server Selection Dialog */}
+      <Dialog open={isServerSelectionOpen} onOpenChange={setIsServerSelectionOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Selecciona un servidor</DialogTitle>
+            <DialogDescription>
+              Se encontraron varias opciones de video. Elige una para reproducir. Si una no funciona, prueba con otra.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
+            {videoUrls?.map((url, index) => (
+              <Button
+                key={url}
+                variant="outline"
+                className="justify-start text-base py-6"
+                onClick={() => handleServerSelection(url)}
+              >
+                <Tv className="mr-3 h-5 w-5" />
+                Servidor {index + 1}
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+
+      {/* Video Player Dialog */}
+      {selectedVideoUrl && (
         <VideoPlayer
           isOpen={isVideoPlayerOpen}
           onOpenChange={setIsVideoPlayerOpen}
-          url={videoUrl}
+          url={selectedVideoUrl}
           title={movie.title}
         />
       )}
