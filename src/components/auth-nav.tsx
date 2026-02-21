@@ -53,7 +53,7 @@ export function AuthNav() {
         <DropdownMenuSeparator />
         {isAdmin && (
             <DropdownMenuItem asChild>
-                <Link href="/admin">Admin Panel</Link>
+                <Link href="/admin">Panel de Administración</Link>
             </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={signOut}>
