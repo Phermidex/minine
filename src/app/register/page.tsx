@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { FirebaseError } from 'firebase/app';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -30,7 +31,25 @@ export default function RegisterPage() {
       });
       router.push('/');
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Ocurrió un error desconocido.';
+      let errorMessage = 'Ocurrió un error desconocido.';
+      if (error instanceof FirebaseError) {
+        switch (error.code) {
+          case 'auth/operation-not-allowed':
+            errorMessage = 'El registro con correo y contraseña no está habilitado en la consola de Firebase.';
+            break;
+          case 'auth/email-already-in-use':
+            errorMessage = 'Este correo electrónico ya está en uso.';
+            break;
+          case 'auth/weak-password':
+            errorMessage = 'La contraseña es demasiado débil. Debe tener al menos 6 caracteres.';
+            break;
+          default:
+            errorMessage = 'No se pudo completar el registro. Inténtalo de nuevo.';
+            break;
+        }
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      }
        toast({
         variant: 'destructive',
         title: 'Error de registro',

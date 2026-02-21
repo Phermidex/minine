@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { FirebaseError } from 'firebase/app';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -25,7 +26,23 @@ export default function LoginPage() {
       await signIn(email, password);
       router.push('/');
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Ocurrió un error desconocido.';
+      let errorMessage = 'Ocurrió un error desconocido.';
+      if (error instanceof FirebaseError) {
+        switch (error.code) {
+          case 'auth/operation-not-allowed':
+            errorMessage = 'El inicio de sesión con correo y contraseña no está habilitado en la consola de Firebase.';
+            break;
+          case 'auth/invalid-credential':
+             errorMessage = 'Credenciales inválidas. Por favor, verifica tu correo y contraseña.';
+            break;
+          default:
+            errorMessage = 'Credenciales inválidas. Por favor, verifica tu correo y contraseña.';
+            break;
+        }
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
       toast({
         variant: 'destructive',
         title: 'Error de inicio de sesión',
