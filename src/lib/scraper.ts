@@ -13,16 +13,16 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
   if (contentType === 'series') {
     if (!season || !episode) return [];
     
-    // Prioridad 1: Multiembed (agregador)
+    // Prioridad 1: vidsrc.me (agregador popular con opciones de idioma)
+    providers.push(`https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${season}&episode=${episode}`);
+
+    // Prioridad 2: vidsrc.to
+    providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
+
+    // Prioridad 3: Multiembed (agregador)
     if (imdbId) {
         providers.push(`https://multiembed.mov/directstream.php?video_id=${imdbId}&s=${season}&e=${episode}`);
     }
-
-    // Prioridad 2: vidsrc.me (agregador popular con opciones de idioma)
-    providers.push(`https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${season}&episode=${episode}`);
-
-    // Prioridad 3: vidsrc.to
-    providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
     
     // Prioridad 4: 2embed.to (otro agregador)
     providers.push(`https://www.2embed.to/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}`);
@@ -33,16 +33,16 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
     }
 
   } else { // 'movie'
-    // Prioridad 1: Multiembed (agregador)
+    // Prioridad 1: vidsrc.me (agregador popular con opciones de idioma)
+    providers.push(`https://vidsrc.me/embed/movie?tmdb=${tmdbId}`);
+
+    // Prioridad 2: vidsrc.to
+    providers.push(`https://vidsrc.to/embed/movie/${tmdbId}`);
+
+    // Prioridad 3: Multiembed (agregador)
     if (imdbId) {
         providers.push(`https://multiembed.mov/directstream.php?video_id=${imdbId}`);
     }
-
-    // Prioridad 2: vidsrc.me (agregador popular con opciones de idioma)
-    providers.push(`https://vidsrc.me/embed/movie?tmdb=${tmdbId}`);
-
-    // Prioridad 3: vidsrc.to
-    providers.push(`https://vidsrc.to/embed/movie/${tmdbId}`);
 
     // Prioridad 4: 2embed.to (otro agregador)
     providers.push(`https://www.2embed.to/embed/tmdb/movie?id=${tmdbId}`);
