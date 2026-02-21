@@ -8,7 +8,7 @@ import { getAdminDashboardData, exportContentToCsv, importContentFromCsv } from 
 import type { ContentData } from '@/types/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, Eye, Edit } from 'lucide-react';
+import { Loader2, Eye, Edit, List } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { EditContentDialog } from '@/components/edit-content-dialog';
@@ -182,9 +182,15 @@ export default function AdminPage() {
       <Header />
       <main className="flex-1 p-4 md:p-8">
         <div className="container">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex justify-between items-center mb-6 flex-wrap gap-2">
                 <h1 className="text-3xl font-bold">Panel de Administración</h1>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap justify-end">
+                    <Link href="/admin/content">
+                        <Button variant="outline">
+                            <List className="mr-2 h-4 w-4" />
+                            Ver Contenido
+                        </Button>
+                    </Link>
                     <input type="file" ref={fileInputRef} onChange={handleFileChange} style={{ display: 'none' }} accept=".csv" />
                     <Button onClick={handleImportClick} disabled={isImporting} variant="outline">
                         {isImporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

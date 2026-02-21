@@ -5,7 +5,7 @@ import { scrapeVideoUrls } from '@/lib/scraper';
 import type { ContentType } from '@/types';
 import { getPopularMovies, searchMulti, getSeasonEpisodes } from '@/lib/tmdb';
 import type { Movie, Episode } from '@/types/tmdb';
-import { doc, updateDoc, increment, setDoc, getDoc, collection, query, orderBy, limit, getDocs, writeBatch } from 'firebase/firestore';
+import { doc, updateDoc, increment, setDoc, getDoc, collection, query, orderBy, limit, getDocs, writeBatch, documentId, startAfter } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 import type { ContentData } from '@/types/firebase';
 
@@ -225,5 +225,41 @@ export async function importContentFromCsv(csvString: string): Promise<{success:
         const error = e instanceof Error ? e.message : 'Error desconocido durante la importación.';
         console.error('Error importing CSV', error);
         return { success: false, error };
+    }
+}
+
+export async function getPaginatedContent({ lastVisibleId, limit: pageSize }: { lastVisibleId?: string | null; limit: number }): Promise<{ items: (ContentData & {id: string})[], nextCursor: string | null }> {
+    if (!firestore) return { items: [], nextCursor: null };
+
+    const contentRef = collection(firestore, 'content');
+    let q;
+
+    if (lastVisibleId) {
+        const lastVisibleDoc = await getDoc(doc(firestore, 'content', lastVisibleId));
+         if (!lastVisibleDoc.exists()) {
+             return { items: [], nextCursor: null };
+        }
+        q = query(contentRef, orderBy(documentId()), startAfter(lastVisibleDoc), limit(pageSize));
+    } else {
+        q = query(contentRef, orderBy(documentId()), limit(pageSize));
+    }
+
+    try {
+        const querySnapshot = await getDocs(q);
+        
+        const items = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as ContentData & { id: string }));
+        
+        const lastDoc = querySnapshot.docs[querySnapshot.docs.length - 1];
+        const nextCursor = lastDoc ? lastDoc.id : null;
+
+        if (querySnapshot.docs.length < pageSize) {
+            return { items, nextCursor: null };
+        }
+
+        return { items, nextCursor };
+
+    } catch (error) {
+        console.error("Failed to get paginated content:", error);
+        return { items: [], nextCursor: null };
     }
 }
