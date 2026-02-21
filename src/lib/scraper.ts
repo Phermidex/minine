@@ -9,8 +9,8 @@
  */
 import type { ContentType } from '@/types';
 
-export async function scrapeVideoUrls(title: string, contentType: ContentType, contentId: string): Promise<string[]> {
-  console.log(`Simulando scraping de iframes para: ${title} (${contentType}: ${contentId})`);
+export async function scrapeVideoUrls(contentType: ContentType, contentId: string): Promise<string[]> {
+  console.log(`Simulando scraping de iframes para: ${contentType}: ${contentId}`);
   
   // Simula el retardo de la red y el tiempo de scraping
   await new Promise(resolve => setTimeout(resolve, 1500));

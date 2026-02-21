@@ -32,7 +32,6 @@ export function SeriesDetails({ series }: { series: Series }) {
     try {
       const result = await getVideo({
         contentId: series.id.toString(),
-        title: series.name,
         contentType: 'series',
       });
 

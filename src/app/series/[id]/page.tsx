@@ -1,15 +1,33 @@
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
 import { getSeries } from '@/lib/tmdb';
 import { Header } from '@/components/header';
 import { SeriesDetails } from '@/components/series-details';
 import { Star } from 'lucide-react';
 
 export default async function SeriesPage({ params }: { params: { id: string } }) {
-  const series = await getSeries(params.id);
+  let series = await getSeries(params.id);
 
   if (!series) {
-    notFound();
+    const id = parseInt(params.id, 10);
+    if (isNaN(id)) {
+      return (
+        <div className="flex min-h-screen w-full flex-col">
+          <Header />
+          <main className="flex-1 flex items-center justify-center">
+              <h1 className="text-2xl font-bold">ID de serie inválido.</h1>
+          </main>
+        </div>
+      );
+    }
+    series = {
+      id: id,
+      name: `Serie ${params.id}`,
+      overview: 'Descripción no disponible. Intenta reproducir para buscar fuentes de video.',
+      poster_path: `https://placehold.co/500x750/233a56/FFFFFF?text=Poster`,
+      backdrop_path: `https://placehold.co/1280x720/233a56/FFFFFF?text=Backdrop`,
+      vote_average: 0,
+      first_air_date: '',
+    };
   }
 
   return (
@@ -46,7 +64,7 @@ export default async function SeriesPage({ params }: { params: { id: string } })
                 {series.name}
               </h1>
               <div className="flex items-center gap-4 text-muted-foreground mb-4">
-                <span>{series.first_air_date.split('-')[0]}</span>
+                <span>{series.first_air_date ? series.first_air_date.split('-')[0] : 'N/A'}</span>
                 <div className="flex items-center gap-1">
                   <Star className="w-4 h-4 text-primary fill-primary" />
                   <span>{series.vote_average.toFixed(1)}</span>

@@ -1,15 +1,34 @@
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
 import { getMovie } from '@/lib/tmdb';
 import { Header } from '@/components/header';
 import { MovieDetails } from '@/components/movie-details';
 import { Star } from 'lucide-react';
 
 export default async function MoviePage({ params }: { params: { id: string } }) {
-  const movie = await getMovie(params.id);
+  let movie = await getMovie(params.id);
 
   if (!movie) {
-    notFound();
+    const id = parseInt(params.id, 10);
+    if (isNaN(id)) {
+      return (
+        <div className="flex min-h-screen w-full flex-col">
+          <Header />
+          <main className="flex-1 flex items-center justify-center">
+              <h1 className="text-2xl font-bold">ID de película inválido.</h1>
+          </main>
+        </div>
+      );
+    }
+    movie = {
+      id: id,
+      title: `Película ${params.id}`,
+      overview: 'Descripción no disponible. Intenta reproducir para buscar fuentes de video.',
+      poster_path: `https://placehold.co/500x750/233a56/FFFFFF?text=Poster`,
+      backdrop_path: `https://placehold.co/1280x720/233a56/FFFFFF?text=Backdrop`,
+      vote_average: 0,
+      release_date: '',
+      media_type: 'movie',
+    };
   }
 
   return (
@@ -46,7 +65,7 @@ export default async function MoviePage({ params }: { params: { id: string } }) 
                 {movie.title}
               </h1>
               <div className="flex items-center gap-4 text-muted-foreground mb-4">
-                <span>{movie.release_date.split('-')[0]}</span>
+                <span>{movie.release_date ? movie.release_date.split('-')[0] : 'N/A'}</span>
                 <div className="flex items-center gap-1">
                   <Star className="w-4 h-4 text-primary fill-primary" />
                   <span>{movie.vote_average.toFixed(1)}</span>

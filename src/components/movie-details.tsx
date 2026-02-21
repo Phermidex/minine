@@ -26,7 +26,6 @@ export function MovieDetails({ movie }: { movie: Movie }) {
     try {
       const result = await getVideo({
         contentId: movie.id.toString(),
-        title: movie.title,
         contentType: 'movie',
       });
 
