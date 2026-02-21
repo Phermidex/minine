@@ -18,4 +18,19 @@ export interface Movie {
   videos?: {
     results: Video[];
   };
+  media_type?: 'movie' | 'tv';
+}
+
+export interface Series {
+  id: number;
+  name: string;
+  overview: string;
+  poster_path: string;
+  backdrop_path: string;
+  vote_average: number;
+  first_air_date: string;
+  genre_ids?: number[];
+  videos?: {
+    results: Video[];
+  };
 }

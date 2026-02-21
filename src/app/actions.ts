@@ -4,7 +4,7 @@ import { getCachedVideo, setCachedVideo } from '@/lib/cache';
 import { scrapeVideoUrls } from '@/lib/scraper';
 import { intelligentLinkFreshener } from '@/ai/flows/intelligent-link-freshener';
 import type { UserFreshnessPreference, ContentType } from '@/types';
-import { getPopularMovies, searchMovies } from '@/lib/tmdb';
+import { getPopularMovies, searchMulti } from '@/lib/tmdb';
 import type { Movie } from '@/types/tmdb';
 
 interface GetVideoParams {
@@ -76,9 +76,9 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
   }
 }
 
-export async function getMoreMovies({ query, page }: { query: string; page: number }): Promise<{ movies: Movie[], hasMore: boolean }> {
+export async function getMoreContent({ query, page }: { query: string; page: number }): Promise<{ movies: Movie[], hasMore: boolean }> {
   if (query) {
-    return searchMovies(query, page);
+    return searchMulti(query, page);
   }
   return getPopularMovies(page);
 }

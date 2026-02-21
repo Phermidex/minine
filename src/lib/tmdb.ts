@@ -1,276 +1,150 @@
-import type { Movie } from '@/types/tmdb';
-import placeholderData from '@/lib/placeholder-images.json';
+import type { Movie, Series } from '@/types/tmdb';
 
-// In a real application, this would come from process.env.TMDB_API_KEY
-// const API_KEY = 'YOUR_TMDB_API_KEY'; 
-// const BASE_URL = 'https://api.themoviedb.org/3';
+const API_KEY = process.env.TMDB_API_KEY;
+const BASE_URL = 'https://api.themoviedb.org/3';
+const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/';
 
-export const mockGenres = [
-  { id: 28, name: 'Acción' },
-  { id: 12, name: 'Aventura' },
-  { id: 16, name: 'Animación' },
-  { id: 35, name: 'Comedia' },
-  { id: 80, name: 'Crimen' },
-  { id: 99, name: 'Documental' },
-  { id: 18, name: 'Drama' },
-  { id: 10751, name: 'Familiar' },
-  { id: 14, name: 'Fantasía' },
-  { id: 36, name: 'Historia' },
-  { id: 27, name: 'Terror' },
-  { id: 10402, name: 'Música' },
-  { id: 9648, name: 'Misterio' },
-  { id: 10749, name: 'Romance' },
-  { id: 878, name: 'Ciencia ficción' },
-  { id: 10770, name: 'Película de TV' },
-  { id: 53, name: 'Suspense' },
-  { id: 10752, name: 'Bélica' },
-  { id: 37, name: 'Western' },
-];
+async function fetchFromTMDB(endpoint: string, params: Record<string, string> = {}) {
+  if (!API_KEY || API_KEY === 'YOUR_TMDB_API_KEY_HERE') {
+    console.error('TMDB_API_KEY is not defined in your environment variables.');
+    return null;
+  }
 
-const mockMovies: Movie[] = [
-  {
-    id: 1,
-    title: 'Invasión Intergaláctica',
-    overview: 'Cuando una raza alienígena amenaza la Tierra, un equipo de héroes inadaptados es la única esperanza de la humanidad.',
-    poster_path: placeholderData.placeholderImages[0].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg1/1280/720',
-    vote_average: 8.5,
-    release_date: '2024-05-15',
-    genre_ids: [878, 28],
-    videos: {
-      results: [
-        { id: '1a', key: 'dQw4w9WgXcQ', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' },
-        { id: '1b', key: 'L0MK7qz13bU', name: 'Teaser', site: 'YouTube', type: 'Teaser' }
-      ]
-    }
-  },
-  {
-    id: 2,
-    title: 'El Último Hechizo',
-    overview: 'En un mundo donde la magia se desvanece, una joven hechicera se embarca en un peligroso viaje para restaurarla.',
-    poster_path: placeholderData.placeholderImages[1].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg2/1280/720',
-    vote_average: 7.9,
-    release_date: '2024-03-22',
-    genre_ids: [14, 12],
-    videos: {
-      results: [
-        { id: '2a', key: 's_p8hCrm2ao', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-  {
-    id: 3,
-    title: 'Código Cero',
-    overview: 'Un hacker de élite descubre una conspiración que podría derribar la economía mundial y debe correr para detenerla.',
-    poster_path: placeholderData.placeholderImages[2].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg3/1280/720',
-    vote_average: 8.1,
-    release_date: '2024-06-01',
-    genre_ids: [53, 80],
-    videos: { results: [] }
-  },
-  {
-    id: 4,
-    title: 'Crónicas de Neón',
-    overview: 'En una ciudad futurista distópica, un detective cínico investiga una serie de crímenes que lo llevan a los secretos más oscuros de la élite.',
-    poster_path: placeholderData.placeholderImages[3].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg4/1280/720',
-    vote_average: 8.8,
-    release_date: '2023-11-10',
-    genre_ids: [878, 9648],
-     videos: {
-      results: [
-        { id: '4a', key: 'XtFI7A-1E3s', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-  {
-    id: 5,
-    title: 'Aventura en la Jungla Perdida',
-    overview: 'Un grupo de exploradores busca una ciudad antigua perdida en el Amazonas, pero encuentran algo mucho más misterioso.',
-    poster_path: placeholderData.placeholderImages[4].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg5/1280/720',
-    vote_average: 7.5,
-    release_date: '2024-01-19',
-    genre_ids: [12, 28],
-    videos: {
-      results: [
-        { id: '5a', key: 'r_pUE7Oc_kU', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-  {
-    id: 6,
-    title: 'El Ladrón de Risas',
-    overview: 'Una comedia sobre un desafortunado ladrón cuyos atracos siempre salen cómicamente mal.',
-    poster_path: placeholderData.placeholderImages[5].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg6/1280/720',
-    vote_average: 7.2,
-    release_date: '2024-02-14',
-    genre_ids: [35],
-    videos: {
-      results: [
-        { id: '6a', key: 'h3MuIUNd5I4', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-    {
-    id: 7,
-    title: 'Ecos del Pasado',
-    overview: 'Una historiadora descubre un diario que la transporta a un romance de una época pasada, desdibujando las líneas entre el tiempo.',
-    poster_path: placeholderData.placeholderImages[6].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg7/1280/720',
-    vote_average: 8.3,
-    release_date: '2024-04-05',
-    genre_ids: [10749, 18],
-    videos: {
-      results: [
-        { id: '7a', key: '3WO6t0-jGsc', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-  {
-    id: 8,
-    title: 'Proyecto Quimera',
-    overview: 'Científicos en un laboratorio secreto crean una nueva forma de vida con consecuencias imprevistas y aterradoras.',
-    poster_path: placeholderData.placeholderImages[7].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg8/1280/720',
-    vote_average: 7.8,
-    release_date: '2023-12-25',
-    genre_ids: [878, 27],
-    videos: {
-      results: [
-        { id: '8a', key: 'gYYdwA0lC9M', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-  {
-    id: 9,
-    title: 'La Sinfonía Silenciosa',
-    overview: 'Un drama conmovedor sobre un compositor brillante que pierde la audición y debe encontrar una nueva forma de crear música.',
-    poster_path: placeholderData.placeholderImages[8].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg9/1280/720',
-    vote_average: 8.9,
-    release_date: '2024-07-12',
-    genre_ids: [18, 10402],
-    videos: {
-      results: [
-        { id: '9a', key: 'A52--5c3A9E', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-  {
-    id: 10,
-    title: 'Guardianes del Océano',
-    overview: 'Un equipo de biólogos marinos lucha para proteger un arrecife de coral mágico de una corporación codiciosa.',
-    poster_path: placeholderData.placeholderImages[9].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg10/1280/720',
-    vote_average: 7.6,
-    release_date: '2024-08-02',
-    genre_ids: [12, 10751],
-    videos: {
-      results: [
-        { id: '10a', key: 'Ua2pxiL_O2M', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-  {
-    id: 11,
-    title: 'La Autopista Infinita',
-    overview: 'En un mundo post-apocalíptico, un viajero solitario conduce por una carretera interminable, encontrando restos de civilización.',
-    poster_path: placeholderData.placeholderImages[10].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg11/1280/720',
-    vote_average: 8.0,
-    release_date: '2024-09-20',
-    genre_ids: [18, 878],
-    videos: {
-      results: [
-        { id: '11a', key: 'oNqI3Yq_N8E', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-  {
-    id: 12,
-    title: 'El Relojero',
-    overview: 'Un misterio intrincado sobre un relojero que puede retroceder en el tiempo, pero cada salto tiene un costo.',
-    poster_path: placeholderData.placeholderImages[11].imageUrl,
-    backdrop_path: 'https://picsum.photos/seed/bg12/1280/720',
-    vote_average: 8.6,
-    release_date: '2024-10-18',
-    genre_ids: [9648, 53, 878],
-    videos: {
-      results: [
-        { id: '12a', key: 'E7zG3a3cl34', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }
-      ]
-    }
-  },
-  {
-    id: 13,
-    title: 'Pesadilla en la cabaña',
-    overview: 'Un grupo de amigos de vacaciones en una cabaña remota se da cuenta de que no están solos.',
-    poster_path: 'https://picsum.photos/seed/p13/500/750',
-    backdrop_path: 'https://picsum.photos/seed/bg13/1280/720',
-    vote_average: 7.1,
-    release_date: '2024-10-25',
-    genre_ids: [27, 53],
-    videos: { results: [{ id: '13a', key: 'ABC...', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }] }
-  },
-  {
-    id: 14,
-    title: 'Amor en París',
-    overview: 'Dos extraños se conocen en París y pasan un día inolvidable juntos, sin saber si se volverán a ver.',
-    poster_path: 'https://picsum.photos/seed/p14/500/750',
-    backdrop_path: 'https://picsum.photos/seed/bg14/1280/720',
-    vote_average: 8.2,
-    release_date: '2024-02-14',
-    genre_ids: [10749, 18],
-    videos: { results: [{ id: '14a', key: 'ABC...', name: 'Official Trailer', site: 'YouTube', type: 'Trailer' }] }
-  },
-];
+  const url = new URL(`${BASE_URL}/${endpoint}`);
+  url.searchParams.append('api_key', API_KEY);
+  url.searchParams.append('language', 'es-MX');
 
-const MOVIES_PER_PAGE = 8;
+  for (const key in params) {
+    url.searchParams.append(key, params[key]);
+  }
 
-// Mock API functions
-export async function getPopularMovies(page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 500));
-  const start = (page - 1) * MOVIES_PER_PAGE;
-  const end = start + MOVIES_PER_PAGE;
-  const movies = mockMovies.slice(start, end);
-  return { movies, hasMore: end < mockMovies.length };
+  try {
+    const response = await fetch(url.toString());
+    if (!response.ok) {
+      console.error(`TMDB API error: ${response.statusText}`);
+      return null;
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Failed to fetch from TMDB:', error);
+    return null;
+  }
 }
 
-export async function getTrendingMovies(): Promise<Movie[]> {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  // Return movies released recently, sorted by release date
-  const sorted = [...mockMovies].sort((a, b) => new Date(b.release_date).getTime() - new Date(a.release_date).getTime());
-  return sorted.slice(0, 10);
+const buildImageUrl = (path: string | null, size: 'w500' | 'original' = 'w500') => {
+  if (!path) return '/placeholder.png'; // A local placeholder might be better
+  return `${IMAGE_BASE_URL}${size}${path}`;
+};
+
+
+const normalizeMovie = (movie: any): Movie => ({
+  id: movie.id,
+  title: movie.title,
+  overview: movie.overview,
+  poster_path: buildImageUrl(movie.poster_path, 'w500'),
+  backdrop_path: buildImageUrl(movie.backdrop_path, 'original'),
+  vote_average: movie.vote_average,
+  release_date: movie.release_date || '',
+  genre_ids: movie.genre_ids,
+  videos: movie.videos,
+  media_type: 'movie',
+});
+
+const normalizeSeries = (series: any): Series => ({
+    id: series.id,
+    name: series.name,
+    overview: series.overview,
+    poster_path: buildImageUrl(series.poster_path, 'w500'),
+    backdrop_path: buildImageUrl(series.backdrop_path, 'original'),
+    vote_average: series.vote_average,
+    first_air_date: series.first_air_date || '',
+    genre_ids: series.genre_ids,
+    videos: series.videos,
+});
+
+const normalizeSeriesToMovie = (series: any): Movie => ({
+    ...normalizeSeries(series),
+    title: series.name,
+    release_date: series.first_air_date || '',
+    media_type: 'tv',
+});
+
+
+// Movie Functions
+export async function getPopularMovies(page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
+  const data = await fetchFromTMDB('movie/popular', { page: page.toString() });
+  if (!data) return { movies: [], hasMore: false };
+
+  return {
+    movies: data.results.map(normalizeMovie),
+    hasMore: data.page < data.total_pages,
+  };
 }
 
 export async function getMovie(id: string | number): Promise<Movie | undefined> {
-  await new Promise(resolve => setTimeout(resolve, 500));
-  const movieId = Number(id);
-  return mockMovies.find(movie => movie.id === movieId);
-}
-
-export async function searchMovies(query: string, page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
-  await new Promise(resolve => setTimeout(resolve, 500));
-  const filtered = mockMovies.filter(movie =>
-    movie.title.toLowerCase().includes(query.toLowerCase())
-  );
-  const start = (page - 1) * MOVIES_PER_PAGE;
-  const end = start + MOVIES_PER_PAGE;
-  const movies = filtered.slice(start, end);
-  return { movies, hasMore: end < filtered.length };
+  const data = await fetchFromTMDB(`movie/${id}`, { append_to_response: 'videos' });
+  return data ? normalizeMovie(data) : undefined;
 }
 
 export async function getMoviesByGenre(genreId: number): Promise<Movie[]> {
-  await new Promise(resolve => setTimeout(resolve, 400));
-  return mockMovies.filter(movie => movie.genre_ids?.includes(genreId));
+    const data = await fetchFromTMDB('discover/movie', { with_genres: genreId.toString(), page: '1' });
+    if (!data) return [];
+    return data.results.slice(0, 15).map(normalizeMovie);
 }
 
-export async function getGenres(): Promise<{id: number, name: string}[]> {
-    await new Promise(resolve => setTimeout(resolve, 100));
-    return mockGenres;
+
+// Series Functions
+export async function getPopularSeries(page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
+    const data = await fetchFromTMDB('tv/popular', { page: page.toString() });
+    if (!data) return { movies: [], hasMore: false };
+  
+    return {
+      movies: data.results.map(normalizeSeriesToMovie),
+      hasMore: data.page < data.total_pages,
+    };
+}
+
+export async function getSeries(id: string | number): Promise<Series | undefined> {
+    const data = await fetchFromTMDB(`tv/${id}`, { append_to_response: 'videos' });
+    return data ? normalizeSeries(data) : undefined;
+}
+
+export async function getSeriesByGenre(genreId: number): Promise<Movie[]> {
+    const data = await fetchFromTMDB('discover/tv', { with_genres: genreId.toString(), page: '1' });
+    if (!data) return [];
+    return data.results.slice(0, 15).map(normalizeSeriesToMovie);
+}
+
+
+// Multi (Movie + Series) Functions
+export async function getTrending(media_type: 'all' | 'movie' | 'tv' = 'all', time_window: 'day' | 'week' = 'week'): Promise<Movie[]> {
+    const data = await fetchFromTMDB(`trending/${media_type}/${time_window}`);
+    if (!data) return [];
+    return data.results
+      .filter((item: any) => item.media_type === 'movie' || item.media_type === 'tv')
+      .map((item: any) => item.media_type === 'movie' ? normalizeMovie(item) : normalizeSeriesToMovie(item));
+}
+
+export async function searchMulti(query: string, page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {
+  const data = await fetchFromTMDB('search/multi', { query, page: page.toString() });
+  if (!data) return { movies: [], hasMore: false };
+
+  const moviesAndSeries = data.results
+    .filter((item: any) => (item.media_type === 'movie' || item.media_type === 'tv') && item.poster_path)
+    .map((item: any) => {
+        if (item.media_type === 'tv') {
+            return normalizeSeriesToMovie(item);
+        }
+        return normalizeMovie(item);
+    });
+
+  return {
+    movies: moviesAndSeries,
+    hasMore: data.page < data.total_pages,
+  };
+}
+
+export async function getGenres(type: 'movie' | 'tv'): Promise<{id: number, name: string}[]> {
+    const data = await fetchFromTMDB(`genre/${type}/list`);
+    return data?.genres || [];
 }

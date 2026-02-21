@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useTransition } from 'react';
 import Link from 'next/link';
 import { MovieCard } from '@/components/movie-card';
-import { getMoreMovies } from '@/app/actions';
+import { getMoreContent } from '@/app/actions';
 import type { Movie } from '@/types/tmdb';
 import { Loader2, Search } from 'lucide-react';
 
@@ -30,7 +30,7 @@ export function MovieList({
     if (isLoading || !hasMore) return;
 
     startTransition(async () => {
-      const result = await getMoreMovies({ query, page });
+      const result = await getMoreContent({ query, page });
 
       setMovies((prev) => {
         const newMovies = result.movies.filter(
@@ -80,11 +80,14 @@ export function MovieList({
   return (
     <>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
-        {movies.map((movie) => (
-          <Link href={`/movie/${movie.id}`} key={movie.id} className="group">
-            <MovieCard movie={movie} />
-          </Link>
-        ))}
+        {movies.map((movie) => {
+            const mediaType = movie.media_type || 'movie';
+            return (
+                <Link href={`/${mediaType}/${movie.id}`} key={movie.id} className="group">
+                    <MovieCard movie={movie} />
+                </Link>
+            )
+        })}
       </div>
 
       <div ref={loadMoreRef} className="flex justify-center items-center py-8">

@@ -1,6 +1,6 @@
 'use server';
 
-import { getPopularMovies, searchMovies, getTrendingMovies, getMoviesByGenre } from '@/lib/tmdb';
+import { searchMulti, getTrending, getPopularMovies, getMoviesByGenre, getPopularSeries, getSeriesByGenre } from '@/lib/tmdb';
 import { Header } from '@/components/header';
 import { MovieList } from '@/components/movie-list';
 import { Hero } from '@/components/hero';
@@ -18,7 +18,7 @@ export default async function Home({
   
   if (query) {
     const page = 1;
-    const initialData = await searchMovies(query, page);
+    const initialData = await searchMulti(query, page);
     return (
       <div className="flex min-h-screen w-full flex-col">
         <Header />
@@ -46,36 +46,39 @@ export default async function Home({
 
   // Netflix-style homepage
   const [
-    trendingMovies, 
+    trending, 
     popularMovies, 
     actionMovies, 
     comedyMovies, 
     horrorMovies,
-    romanceMovies
+    popularSeries,
+    crimeSeries,
   ] = await Promise.all([
-    getTrendingMovies(),
+    getTrending('all', 'week'),
     getPopularMovies(1),
     getMoviesByGenre(28), // Action
     getMoviesByGenre(35), // Comedy
     getMoviesByGenre(27), // Horror
-    getMoviesByGenre(10749), // Romance
+    getPopularSeries(1),
+    getSeriesByGenre(80), // Crime
   ]);
 
-  const heroMovie = trendingMovies[0];
+  const heroMovie = trending[0];
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       <Header />
       <main className="flex-1">
-        <Hero movie={heroMovie} />
+        {heroMovie && <Hero movie={heroMovie} />}
         <div className="flex flex-col gap-8 md:gap-12 py-8 lg:py-12">
-            <MovieRow title="Tendencias" movies={trendingMovies.slice(1)} />
+            <MovieRow title="Tendencias" movies={trending.slice(1)} />
             <RecentlyWatchedRow />
-            <MovieRow title="Populares Hoy" movies={popularMovies.movies} />
-            <MovieRow title="Acción" movies={actionMovies} />
-            <MovieRow title="Comedia" movies={comedyMovies} />
-            <MovieRow title="Terror" movies={horrorMovies} />
-            <MovieRow title="Romance" movies={romanceMovies} />
+            <MovieRow title="Películas Populares" movies={popularMovies.movies} />
+            <MovieRow title="Series Populares" movies={popularSeries.movies} />
+            <MovieRow title="Películas de Acción" movies={actionMovies} />
+            <MovieRow title="Series de Crimen" movies={crimeSeries} />
+            <MovieRow title="Películas de Comedia" movies={comedyMovies} />
+            <MovieRow title="Películas de Terror" movies={horrorMovies} />
         </div>
       </main>
     </div>
