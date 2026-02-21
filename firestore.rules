@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      // Ensure user is authenticated before checking for admin role
+      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{userId} {
+      allow read;
+      // Only the user themselves can create or update their profile.
+      allow create, update: if isOwner(userId);
+    }
+
+    match /content/{contentId} {
+      // Anyone can read the content data.
+      allow read;
+      // Only admins can write to content data.
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,6 +1,6 @@
 'use server';
 
-import { getCachedVideo, setCachedVideo } from '@/lib/cache';
+import { getCachedVideo, setCachedVideo, getOverrideUrl } from '@/lib/cache';
 import { scrapeVideoUrls } from '@/lib/scraper';
 import type { ContentType } from '@/types';
 import { getPopularMovies, searchMulti } from '@/lib/tmdb';
@@ -20,8 +20,17 @@ interface GetVideoResult {
 export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> {
   const { contentId, contentType, imdbId } = params;
 
-  const cachedData = await getCachedVideo(contentId);
+  // 1. Check for admin override
+  const overrideUrl = await getOverrideUrl(contentId);
+  if (overrideUrl) {
+    return {
+      urls: [overrideUrl],
+      reason: 'Usando URL personalizada del administrador.',
+    };
+  }
 
+  // 2. Check Firestore cache
+  const cachedData = await getCachedVideo(contentId);
   if (cachedData && cachedData.urls.length > 0) {
     return {
       urls: cachedData.urls,
@@ -29,7 +38,7 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
     };
   }
 
-  // Scrape for a new link if no cache or cache is stale
+  // 3. Scrape for a new link
   try {
     const newUrls = await scrapeVideoUrls(contentType, contentId, imdbId);
     
@@ -37,6 +46,7 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
         throw new Error('No se encontraron fuentes de video durante el raspado.');
     }
 
+    // 4. Store in Firestore cache
     await setCachedVideo(contentId, {
       urls: newUrls,
       scrapedAt: new Date().toISOString(),

@@ -1,0 +1,40 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin"] }
+      },
+      "required": ["email"]
+    },
+    "ContentData": {
+        "title": "Content Data",
+        "description": "Stores scraped data and admin overrides for a movie or series.",
+        "type": "object",
+        "properties": {
+            "overrideUrl": { "type": "string", "format": "uri" },
+            "scrapedUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+            "scrapedAt": { "type": "string", "format": "date-time" },
+            "title": {"type": "string"},
+            "media_type": {"type": "string"}
+        }
+    }
+  },
+  "auth": {
+    "providers": ["email"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/backend/entities/UserProfile" },
+      "description": "Stores user profile data. Only the user can write to their own document."
+    },
+    "/content/{contentId}": {
+        "schema": { "$ref": "#/backend/entities/ContentData" },
+        "description": "Stores scraped data and overrides for movies and series."
+    }
+  }
+}

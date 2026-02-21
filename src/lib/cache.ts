@@ -1,37 +1,75 @@
-/**
- * MOCK CACHE (Firestore Simulation)
- * This file simulates a Firestore database using a simple in-memory Map.
- * In a real application, you would replace this with actual Firebase Firestore calls.
- * This allows us to develop and test the caching logic without a full Firebase setup.
- */
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
+import type { ContentData } from '@/types/firebase';
+
+const CONTENT_COLLECTION = 'content';
+const CACHE_STALE_MINUTES = 60 * 24; // 1 day
+
+export async function getOverrideUrl(contentId: string): Promise<string | null> {
+    if (!firestore) return null;
+    const docRef = doc(firestore, CONTENT_COLLECTION, contentId);
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+        const data = docSnap.data() as ContentData;
+        return data.overrideUrl || null;
+    }
+    return null;
+}
+
+export async function setOverrideUrl(contentId: string, url: string): Promise<void> {
+    if (!firestore) throw new Error("Firestore not initialized");
+    const docRef = doc(firestore, CONTENT_COLLECTION, contentId);
+    const docSnap = await getDoc(docRef);
+
+    if (docSnap.exists()) {
+        await updateDoc(docRef, { overrideUrl: url });
+    } else {
+        await setDoc(docRef, { overrideUrl: url });
+    }
+}
+
 
 interface CachedVideo {
   urls: string[];
   scrapedAt: string; // ISO string
 }
 
-const videoCache = new Map<string, CachedVideo>();
-
-// Initialize with some old data to test the AI freshener
-const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-videoCache.set('4', {
-  urls: ['https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4'],
-  scrapedAt: oneWeekAgo,
-});
-
 export async function getCachedVideo(contentId: string): Promise<CachedVideo | null> {
-  // Simulate async nature of a database call
-  await new Promise(resolve => setTimeout(resolve, 100));
-  
-  const cachedData = videoCache.get(contentId);
-  console.log(`[Cache] Get for ID ${contentId}: ${cachedData ? 'Found' : 'Not Found'}`);
-  return cachedData || null;
+  if (!firestore) return null;
+  const docRef = doc(firestore, CONTENT_COLLECTION, contentId);
+  const docSnap = await getDoc(docRef);
+
+  if (docSnap.exists()) {
+    const data = docSnap.data() as ContentData;
+    if (data.scrapedUrls && data.scrapedAt) {
+      const now = new Date();
+      const scrapedAt = new Date(data.scrapedAt);
+      const diffMinutes = (now.getTime() - scrapedAt.getTime()) / (1000 * 60);
+
+      if (diffMinutes < CACHE_STALE_MINUTES) {
+        return {
+          urls: data.scrapedUrls,
+          scrapedAt: data.scrapedAt,
+        };
+      }
+    }
+  }
+  return null;
 }
 
 export async function setCachedVideo(contentId: string, data: CachedVideo): Promise<void> {
-  // Simulate async nature of a database call
-  await new Promise(resolve => setTimeout(resolve, 100));
+    if (!firestore) throw new Error("Firestore not initialized");
+    const docRef = doc(firestore, CONTENT_COLLECTION, contentId);
+    const docSnap = await getDoc(docRef);
 
-  videoCache.set(contentId, data);
-  console.log(`[Cache] Set for ID ${contentId}:`, data);
+    const partialData = {
+        scrapedUrls: data.urls,
+        scrapedAt: data.scrapedAt,
+    }
+
+    if (docSnap.exists()) {
+        await updateDoc(docRef, partialData);
+    } else {
+        await setDoc(docRef, partialData);
+    }
 }

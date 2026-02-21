@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CineLatinoLogo } from '@/components/icons';
 import { SearchBar } from '@/components/search-bar';
 import { cn } from '@/lib/utils';
+import { AuthNav } from '@/components/auth-nav';
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -34,10 +35,11 @@ export function Header() {
             </span>
           </Link>
         </div>
-        <div className="flex flex-1 items-center justify-end space-x-2">
+        <div className="flex flex-1 items-center justify-end space-x-4">
             <div className="w-full flex-1 md:w-auto md:flex-none">
               <SearchBar />
             </div>
+            <AuthNav />
         </div>
       </div>
     </header>
