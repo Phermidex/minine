@@ -13,7 +13,7 @@ import { setCachedVideo } from '@/lib/cache';
 
 export function MovieDetails({ movie }: { movie: Movie }) {
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
+  const [videoUrls, setVideoUrls] = useState<string[] | null>(null);
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
   const [isTrailerPlayerOpen, setIsTrailerPlayerOpen] = useState(false);
   const { toast } = useToast();
@@ -39,10 +39,10 @@ export function MovieDetails({ movie }: { movie: Movie }) {
       }
 
       if (result.urls && result.urls.length > 0) {
-        setSelectedVideoUrl(result.urls[0]);
+        setVideoUrls(result.urls);
         setIsVideoPlayerOpen(true);
         toast({
-          title: "Fuente de video encontrada",
+          title: "Fuentes de video encontradas",
           description: "Reproduciendo desde el primer servidor disponible.",
         });
       } else {
@@ -86,11 +86,11 @@ export function MovieDetails({ movie }: { movie: Movie }) {
       </div>
 
       {/* Video Player Dialog */}
-      {selectedVideoUrl && (
+      {videoUrls && videoUrls.length > 0 && (
         <VideoPlayer
           isOpen={isVideoPlayerOpen}
           onOpenChange={setIsVideoPlayerOpen}
-          url={selectedVideoUrl}
+          urls={videoUrls}
           title={movie.title}
         />
       )}

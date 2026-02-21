@@ -13,7 +13,7 @@ import { setCachedVideo } from '@/lib/cache';
 
 export function SeriesDetails({ series }: { series: Series }) {
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
+  const [videoUrls, setVideoUrls] = useState<string[] | null>(null);
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
   const [isTrailerPlayerOpen, setIsTrailerPlayerOpen] = useState(false);
   const { toast } = useToast();
@@ -45,7 +45,7 @@ export function SeriesDetails({ series }: { series: Series }) {
       }
 
       if (result.urls && result.urls.length > 0) {
-        setSelectedVideoUrl(result.urls[0]);
+        setVideoUrls(result.urls);
         setIsVideoPlayerOpen(true);
         toast({
           title: "Fuente de video encontrada",
@@ -92,11 +92,11 @@ export function SeriesDetails({ series }: { series: Series }) {
       </div>
 
       {/* Video Player Dialog */}
-      {selectedVideoUrl && (
+      {videoUrls && videoUrls.length > 0 && (
         <VideoPlayer
           isOpen={isVideoPlayerOpen}
           onOpenChange={setIsVideoPlayerOpen}
-          url={selectedVideoUrl}
+          urls={videoUrls}
           title={series.name}
         />
       )}
