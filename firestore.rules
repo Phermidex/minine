@@ -7,9 +7,20 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
 
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
     function isAdmin() {
-      // Ensure user is authenticated before checking for admin role
-      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return request.auth != null && getUserRole() == 'admin';
+    }
+
+    function isEditorOrAdmin() {
+        if (request.auth == null) {
+            return false;
+        }
+        let role = getUserRole();
+        return role == 'admin' || role == 'editor';
     }
 
     match /users/{userId} {
@@ -23,9 +34,17 @@ service cloud.firestore {
       allow read;
       // Authenticated users can create documents for caching.
       allow create: if request.auth != null;
-      // Admins can update any field. Other authenticated users can update cache fields
-      // but cannot change an override URL.
-      allow update: if request.auth != null && (isAdmin() || request.resource.data.overrideUrl == resource.data.overrideUrl);
+      // Admins can update any field.
+      // Editors/Admins can update user-submitted URLs.
+      // Authenticated users can update other non-sensitive fields.
+      allow update: if request.auth != null &&
+                     (
+                       isAdmin() ||
+                       (
+                         request.resource.data.overrideUrl == resource.data.overrideUrl &&
+                         (isEditorOrAdmin() || (request.resource.data.userSubmittedUrls == resource.data.userSubmittedUrls))
+                       )
+                     );
     }
   }
 }

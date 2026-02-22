@@ -7,7 +7,7 @@
       "properties": {
         "email": { "type": "string", "format": "email" },
         "displayName": { "type": "string" },
-        "role": { "type": "string", "enum": ["user", "admin"] }
+        "role": { "type": "string", "enum": ["user", "admin", "editor"] }
       },
       "required": ["email"]
     },

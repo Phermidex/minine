@@ -1,7 +1,7 @@
 export interface UserProfile {
     email: string;
     displayName?: string;
-    role: 'user' | 'admin';
+    role: 'user' | 'admin' | 'editor';
 }
 
 export interface ContentData {

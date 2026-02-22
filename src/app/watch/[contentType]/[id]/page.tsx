@@ -32,6 +32,8 @@ export default function WatchPage() {
   const [pageTitle, setPageTitle] = useState(titleFromParams || 'Cargando video...');
 
   const { addMovie } = useRecentlyWatched();
+  
+  const canAddSource = user && (user.role === 'admin' || user.role === 'editor');
 
   const fetchVideoAndMeta = useCallback(async () => {
     if (!contentId || !contentType) {
@@ -190,7 +192,7 @@ export default function WatchPage() {
           </div>
         )}
         
-        {!isLoading && contentType === 'movie' && user && (
+        {!isLoading && contentType === 'movie' && canAddSource && (
             <div className="container pb-4">
                 <AddSourceForm contentId={contentId} onSourceAdded={fetchVideoAndMeta} />
             </div>
