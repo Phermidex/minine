@@ -18,7 +18,7 @@ export default function WatchPage() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
-  const contentType = params.contentType as ContentType;
+  const contentType = params.contentType as ContentType | 'tv';
   const contentId = params.id as string;
   const season = searchParams.get('season');
   const episode = searchParams.get('episode');
@@ -86,7 +86,7 @@ export default function WatchPage() {
             fetchedTitle = movieData.title;
             addMovie(movieData);
           }
-        } else { // series
+        } else { // series or tv
           const seriesData = await getSeriesAction(contentId);
           if (seriesData) {
             fetchedTitle = seriesData.name;
@@ -100,14 +100,10 @@ export default function WatchPage() {
         }
         if (fetchedTitle) {
           setPageTitle(fetchedTitle);
-          incrementViewCountClient(contentId, contentType === 'series' ? 'tv' : 'movie', fetchedTitle);
+          incrementViewCountClient(contentId, contentType === 'movie' ? 'movie' : 'tv', fetchedTitle);
         }
       } else {
-         if (contentType === 'movie') {
-            incrementViewCountClient(contentId, 'movie', titleFromParams);
-         } else {
-            incrementViewCountClient(contentId, 'tv', titleFromParams);
-         }
+         incrementViewCountClient(contentId, contentType === 'movie' ? 'movie' : 'tv', titleFromParams);
       }
 
 
@@ -155,7 +151,7 @@ export default function WatchPage() {
   }, [fetchVideoAndMeta]);
 
   const displayTitle = pageTitle;
-  const pageSubTitle = contentType === 'series' && season && episode ? `Temporada ${season}, Episodio ${episode}` : '';
+  const pageSubTitle = (contentType === 'series' || contentType === 'tv') && season && episode ? `Temporada ${season}, Episodio ${episode}` : '';
 
   const currentUrl = videoUrls ? videoUrls[currentIndex] : null;
 

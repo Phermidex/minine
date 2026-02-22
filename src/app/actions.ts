@@ -10,7 +10,7 @@ import type { ContentData } from '@/types/firebase';
 
 interface GetVideoParams {
   contentId: string;
-  contentType: ContentType;
+  contentType: ContentType | 'tv';
   imdbId?: string | null;
   season?: number;
   episode?: number;
@@ -29,46 +29,45 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
   const docRef = firestore ? doc(firestore, 'content', contentId) : null;
   
   try {
-    // 1. Admin override is king
-    if (docRef) {
-        const docSnap = await getDoc(docRef);
-        const docData = docSnap?.exists() ? docSnap.data() as ContentData : null;
-        if (docData?.overrideUrl) {
-            return {
-                urls: [docData.overrideUrl],
-                reason: 'Usando URL personalizada del administrador.',
-                fromScraping: false,
-            };
-        }
+    const [scrapedUrls, docSnap] = await Promise.all([
+      scrapeVideoUrls(contentType, contentId, imdbId, season, episode),
+      docRef ? getDoc(docRef) : null
+    ]);
+
+    const docData = docSnap?.exists() ? docSnap.data() as ContentData : null;
+    let allUrls: string[] = [];
+    let reason = '';
+    let fromScraping = false;
+
+    // 1. Prioritize admin override
+    if (docData?.overrideUrl) {
+      allUrls.push(docData.overrideUrl);
+      reason = 'Usando URL personalizada del administrador.';
     }
-    
-    // 2. Try scraping for fresh URLs
-    const scrapedUrls = await scrapeVideoUrls(contentType, contentId, imdbId, season, episode);
-    
+
+    // 2. Add scraped URLs
     if (scrapedUrls && scrapedUrls.length > 0) {
-        // Caching is now handled on the client-side to ensure auth context
-        return {
-            urls: scrapedUrls,
-            reason: 'Se encontraron nuevas fuentes de video.',
-            fromScraping: true, // This flag tells the client to cache it
-        };
+      allUrls = [...allUrls, ...scrapedUrls];
+      reason = reason ? `${reason} También se encontraron nuevas fuentes.` : 'Se encontraron nuevas fuentes de video.';
+      fromScraping = true;
+    }
+    
+    // 3. Add stale cached URLs as a fallback if no fresh ones were found
+    if (allUrls.length === 0 && docData?.scrapedUrls && docData.scrapedUrls.length > 0) {
+        const isStale = docData.scrapedAt 
+            ? (new Date().getTime() - new Date(docData.scrapedAt).getTime()) / (1000 * 60) > CACHE_STALE_MINUTES
+            : true;
+        
+        allUrls = [...allUrls, ...docData.scrapedUrls];
+        reason = `No se encontraron nuevas fuentes, usando enlaces de caché ${isStale ? 'antiguos' : 'recientes'}.`;
     }
 
-    // 3. If scraping fails, try stale cache as a last resort
-    if (docRef) {
-        const docSnap = await getDoc(docRef);
-        const docData = docSnap?.exists() ? docSnap.data() as ContentData : null;
-        if (docData?.scrapedUrls && docData.scrapedUrls.length > 0) {
-            const isStale = docData.scrapedAt 
-                ? (new Date().getTime() - new Date(docData.scrapedAt).getTime()) / (1000 * 60) > CACHE_STALE_MINUTES
-                : true;
-
-            return {
-                urls: docData.scrapedUrls,
-                reason: `No se encontraron nuevas fuentes, usando enlaces de caché ${isStale ? 'antiguos' : 'recientes'}.`,
-                fromScraping: false,
-            };
-        }
+    if (allUrls.length > 0) {
+        return {
+            urls: allUrls,
+            reason: reason,
+            fromScraping: fromScraping,
+        };
     }
     
     throw new Error('No se encontraron fuentes de video.');
