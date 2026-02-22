@@ -25,81 +25,77 @@ interface GetVideoResult {
 export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> {
   const { contentId, contentType, imdbId, season, episode } = params;
 
-  // For movies, check our advanced cache first
-  if (contentType === 'movie' && firestore) {
-    const docRef = doc(firestore, 'content', contentId);
-    try {
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-            const data = docSnap.data() as ContentData;
+  const docRef = firestore ? doc(firestore, 'content', contentId) : null;
+  const getDocPromise = docRef ? getDoc(docRef) : Promise.resolve(null);
+  const scrapePromise = scrapeVideoUrls(contentType, contentId, imdbId, season, episode);
 
-            // 1. Admin override is king
-            if (data.overrideUrl) {
-                return {
-                    urls: [data.overrideUrl],
-                    reason: 'Usando URL personalizada del administrador.',
-                    fromScraping: false,
-                };
-            }
-
-            const availableUrls = new Set<string>();
-            
-            // 2. Add user-submitted URLs (high priority)
-            if (data.userSubmittedUrls && data.userSubmittedUrls.length > 0) {
-                data.userSubmittedUrls.forEach(url => availableUrls.add(url));
-            }
-
-            // 3. Add valid cached scraped URLs
-            const CACHE_STALE_MINUTES = 60 * 24; // 1 day
-            if (data.scrapedUrls && data.scrapedAt) {
-                const now = new Date();
-                const scrapedAt = new Date(data.scrapedAt);
-                const diffMinutes = (now.getTime() - scrapedAt.getTime()) / (1000 * 60);
-
-                if (diffMinutes < CACHE_STALE_MINUTES) {
-                    data.scrapedUrls.forEach(url => availableUrls.add(url));
-                }
-            }
-
-            if (availableUrls.size > 0) {
-                 return {
-                    urls: Array.from(availableUrls),
-                    reason: 'Usando enlaces de la comunidad y de caché.',
-                    fromScraping: false,
-                };
-            }
-        }
-    } catch (error) {
-        console.error("Error fetching from Firestore cache:", error);
-    }
-  }
-  
-  // 4. Scrape for a new link (for series or if movie cache is empty/stale)
   try {
-    const newUrls = await scrapeVideoUrls(contentType, contentId, imdbId, season, episode);
-    
-    if (!newUrls || newUrls.length === 0) {
-        throw new Error('No se encontraron fuentes de video durante el raspado.');
-    }
+    const [docSnap, scrapedUrls] = await Promise.all([getDocPromise, scrapePromise]);
 
-    // For movies, we should cache the newly scraped results.
-    if (contentType === 'movie' && firestore) {
-        const docRef = doc(firestore, 'content', contentId);
-        const payload = {
-            scrapedUrls: newUrls,
-            scrapedAt: new Date().toISOString()
+    const docData = docSnap?.exists() ? docSnap.data() as ContentData : null;
+
+    // 1. Admin override is king
+    if (docData?.overrideUrl) {
+        return {
+            urls: [docData.overrideUrl],
+            reason: 'Usando URL personalizada del administrador.',
+            fromScraping: false,
         };
-        await setDoc(docRef, payload, { merge: true });
     }
 
-    return {
-      urls: newUrls,
-      reason: 'Se obtuvieron nuevas fuentes de video.',
-      fromScraping: true,
-    };
-  } catch (scrapeError) {
-    console.error("Scraping failed:", scrapeError);
-    const message = scrapeError instanceof Error ? scrapeError.message : 'No se pudo obtener un nuevo enlace de video. Por favor, inténtalo de nuevo más tarde.';
+    const finalUrls = new Set<string>();
+
+    // 2. Add user-submitted URLs (high priority)
+    if (docData?.userSubmittedUrls && docData.userSubmittedUrls.length > 0) {
+        docData.userSubmittedUrls.forEach(url => finalUrls.add(url));
+    }
+    
+    // 3. Add scraped URLs
+    if (scrapedUrls && scrapedUrls.length > 0) {
+        scrapedUrls.forEach(url => finalUrls.add(url));
+        
+        // Update cache for movies if we scraped something
+        if (contentType === 'movie' && docRef) {
+            const payload = {
+                scrapedUrls: scrapedUrls,
+                scrapedAt: new Date().toISOString()
+            };
+            await setDoc(docRef, payload, { merge: true });
+        }
+    }
+
+    if (finalUrls.size > 0) {
+        return {
+            urls: Array.from(finalUrls),
+            reason: 'Se combinaron fuentes de video.',
+            fromScraping: scrapedUrls.length > 0,
+        };
+    }
+
+    // 4. If scraping and community links fail, try stale cache as a last resort
+    const CACHE_STALE_MINUTES = 60 * 24; // 1 day
+    if (docData?.scrapedUrls && docData.scrapedUrls.length > 0) {
+        // We check if cache is stale just for info, but we use it anyway if it's all we have.
+        const isStale = docData.scrapedAt 
+            ? (new Date().getTime() - new Date(docData.scrapedAt).getTime()) / (1000 * 60) > CACHE_STALE_MINUTES
+            : true;
+
+        docData.scrapedUrls.forEach(url => finalUrls.add(url));
+
+        if (finalUrls.size > 0) {
+            return {
+                urls: Array.from(finalUrls),
+                reason: `No se encontraron nuevas fuentes, usando enlaces de caché ${isStale ? 'antiguos' : 'recientes'}.`,
+                fromScraping: false,
+            };
+        }
+    }
+    
+    throw new Error('No se encontraron fuentes de video.');
+
+  } catch (error) {
+    console.error("Failed to get video:", error);
+    const message = error instanceof Error ? error.message : 'No se pudo obtener el enlace de video. Por favor, inténtalo de nuevo más tarde.';
     return {
       urls: null,
       reason: message,
