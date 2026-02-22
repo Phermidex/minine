@@ -15,14 +15,6 @@ service cloud.firestore {
       return request.auth != null && getUserRole() == 'admin';
     }
 
-    function isEditorOrAdmin() {
-        if (request.auth == null) {
-            return false;
-        }
-        let role = getUserRole();
-        return role == 'admin' || role == 'editor';
-    }
-
     match /users/{userId} {
       allow read;
       // Only the user themselves can create or update their profile.
@@ -33,26 +25,14 @@ service cloud.firestore {
       // Anyone can read the content data.
       allow read;
       
-      // Allow creation under specific conditions
-      allow create: if request.auth != null &&
-          // On create, overrideUrl can only be set by an admin.
-          (request.resource.data.overrideUrl == null || isAdmin()) &&
-          // On create, userSubmittedUrls can only be set if the user is an editor or admin.
-          (request.resource.data.userSubmittedUrls == null || isEditorOrAdmin());
+      // Allow creation by any authenticated user.
+      // overrideUrl can only be set by an admin on create.
+      allow create: if request.auth != null && (request.resource.data.overrideUrl == null || isAdmin());
 
-      // Allow updates under specific conditions
-      allow update: if request.auth != null &&
-                     (
-                       // Admins can update any field.
-                       isAdmin() ||
-                       // Editors/Admins can update anything except overrideUrl
-                       (isEditorOrAdmin() && request.resource.data.overrideUrl == resource.data.overrideUrl) ||
-                       // Regular users can only update specific fields (for caching, view counts)
-                       (!isEditorOrAdmin() && 
-                        request.resource.data.overrideUrl == resource.data.overrideUrl &&
-                        request.resource.data.userSubmittedUrls == resource.data.userSubmittedUrls
-                       )
-                     );
+      // Allow updates:
+      // Admins can update anything.
+      // Authenticated users can update anything EXCEPT overrideUrl.
+      allow update: if request.auth != null && (isAdmin() || request.resource.data.overrideUrl == resource.data.overrideUrl);
     }
   }
 }

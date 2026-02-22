@@ -9,15 +9,12 @@ import { useToast } from '@/hooks/use-toast';
 import { getVideo, incrementViewCount, getMovieAction, getSeriesAction } from '@/app/actions';
 import type { ContentType } from '@/types';
 import { useRecentlyWatched } from '@/hooks/use-recently-watched';
-import { useAuth } from '@/hooks/use-auth';
-import { AddSourceForm } from '@/components/add-source-form';
 
 export default function WatchPage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const { toast } = useToast();
-  const { user } = useAuth();
 
   const contentType = params.contentType as ContentType;
   const contentId = params.id as string;
@@ -32,8 +29,6 @@ export default function WatchPage() {
   const [pageTitle, setPageTitle] = useState(titleFromParams || 'Cargando video...');
 
   const { addMovie } = useRecentlyWatched();
-  
-  const canAddSource = user && (user.role === 'admin' || user.role === 'editor');
 
   const fetchVideoAndMeta = useCallback(async () => {
     if (!contentId || !contentType) {
@@ -190,12 +185,6 @@ export default function WatchPage() {
               </div>
             </div>
           </div>
-        )}
-        
-        {!isLoading && contentType === 'movie' && canAddSource && (
-            <div className="container pb-4">
-                <AddSourceForm contentId={contentId} onSourceAdded={fetchVideoAndMeta} />
-            </div>
         )}
       </main>
     </div>

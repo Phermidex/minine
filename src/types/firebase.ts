@@ -1,13 +1,12 @@
 export interface UserProfile {
     email: string;
     displayName?: string;
-    role: 'user' | 'admin' | 'editor';
+    role: 'user' | 'admin';
 }
 
 export interface ContentData {
     overrideUrl?: string;
     scrapedUrls?: string[];
-    userSubmittedUrls?: string[];
     scrapedAt?: string; // ISO String
     title?: string;
     media_type?: 'movie' | 'tv';

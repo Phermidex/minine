@@ -7,7 +7,7 @@
       "properties": {
         "email": { "type": "string", "format": "email" },
         "displayName": { "type": "string" },
-        "role": { "type": "string", "enum": ["user", "admin", "editor"] }
+        "role": { "type": "string", "enum": ["user", "admin"] }
       },
       "required": ["email"]
     },
@@ -18,7 +18,6 @@
         "properties": {
             "overrideUrl": { "type": "string", "format": "uri" },
             "scrapedUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
-            "userSubmittedUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
             "scrapedAt": { "type": "string", "format": "date-time" },
             "title": {"type": "string"},
             "media_type": {"type": "string"},
