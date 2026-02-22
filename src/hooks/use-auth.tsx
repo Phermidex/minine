@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
-import { onAuthStateChanged, User, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
+import { onAuthStateChanged, User, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut, setPersistence, browserSessionPersistence, browserLocalPersistence, sendPasswordResetEmail } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, firestore } from '@/firebase/config';
 import type { UserProfile } from '@/types/firebase';
@@ -10,9 +10,10 @@ interface AuthContextType {
   user: (User & UserProfile) | null;
   isAdmin: boolean;
   loading: boolean;
-  signIn: (email: string, pass: string) => Promise<any>;
+  signIn: (email: string, pass: string, rememberMe: boolean) => Promise<any>;
   signUp: (email: string, pass: string, displayName: string) => Promise<any>;
   signOut: () => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -46,7 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  const signIn = (email: string, pass: string) => {
+  const signIn = async (email: string, pass: string, rememberMe: boolean) => {
+      const persistence = rememberMe ? browserLocalPersistence : browserSessionPersistence;
+      await setPersistence(auth, persistence);
       return signInWithEmailAndPassword(auth, email, pass);
   }
 
@@ -70,8 +73,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     await firebaseSignOut(auth);
   }
+  
+  const sendPasswordReset = (email: string) => {
+    return sendPasswordResetEmail(auth, email);
+  }
 
-  const value = { user, isAdmin, loading, signIn, signUp, signOut };
+  const value = { user, isAdmin, loading, signIn, signUp, signOut, sendPasswordReset };
 
   return (
     <AuthContext.Provider value={value}>
