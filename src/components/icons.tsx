@@ -4,20 +4,16 @@ export function CineLatinoLogo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="1em"
-      height="1em"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      viewBox="0 0 28.9 28.9"
       {...props}
     >
-      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-      <polyline points="14 2 14 8 20 8" />
-      <path d="m10 12.5 3 2-3 2v-4z" />
-      <rect x="5" y="11" width="14" height="6" rx="1" />
+      <g transform="translate(0, 4.35)">
+        <path
+          fill="#FF0000"
+          d="M28.3,3.1c-0.3-1.2-1.3-2.2-2.5-2.5C23.6,0,14.5,0,14.5,0S5.3,0,3.1,0.6C1.9,0.9,0.9,1.9,0.6,3.1 C0,5.3,0,10.1,0,10.1s0,4.8,0.6,7c0.3,1.2,1.3,2.2,2.5,2.5C5.3,20.2,14.5,20.2,14.5,20.2s9.2,0,11.4-0.6 c1.2-0.3,2.2-1.3,2.5-2.5c0.6-2.2,0.6-7,0.6-7S28.9,5.3,28.3,3.1z"
+        ></path>
+        <polygon fill="#FFFFFF" points="11.5,14.5 19.1,10.1 11.5,5.7"></polygon>
+      </g>
     </svg>
   );
 }
