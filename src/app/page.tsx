@@ -20,7 +20,7 @@ export default async function Home({
     const page = 1;
     const initialData = await searchMulti(query, page);
     return (
-      <div className="flex min-h-screen w-full flex-col">
+      <div className="flex w-full flex-col">
         <Header />
         <main className="flex-1 py-8">
           <div className="container px-4 md:px-6 lg:px-8">
@@ -68,7 +68,7 @@ export default async function Home({
   const heroMovies = trending.slice(0, 5); // Take top 5 for the hero carousel
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-background">
+    <div className="flex w-full flex-col bg-background">
       <Header />
       <main className="flex-1">
         {heroMovies.length > 0 && <Hero movies={heroMovies} />}

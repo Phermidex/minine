@@ -56,7 +56,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+    <div className="flex h-full flex-col items-center justify-center bg-background p-4">
       <div className="mb-8 flex flex-col items-center gap-2 text-center">
         <Link href="/" className="flex items-center gap-2">
             <AppLogo className="h-12 w-12" />

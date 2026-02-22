@@ -11,7 +11,7 @@ export default async function SeriesPage({ params }: { params: { id: string } })
     const id = parseInt(params.id, 10);
     if (isNaN(id)) {
       return (
-        <div className="flex min-h-screen w-full flex-col">
+        <div className="flex w-full flex-col">
           <Header />
           <main className="flex-1 flex items-center justify-center">
               <h1 className="text-2xl font-bold">ID de serie inválido.</h1>
@@ -31,7 +31,7 @@ export default async function SeriesPage({ params }: { params: { id: string } })
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
+    <div className="flex w-full flex-col">
       <Header />
       <main className="flex-1">
         <div className="relative h-64 md:h-96 w-full">

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/hooks/use-auth';
+import { Footer } from '@/components/footer';
 
 export const metadata: Metadata = {
   title: 'Mi Cine',
@@ -25,7 +26,12 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <AuthProvider>
-          {children}
+            <div className="flex flex-col min-h-screen">
+                <main className="flex-1">
+                    {children}
+                </main>
+                <Footer />
+            </div>
           <Toaster />
         </AuthProvider>
       </body>

@@ -215,14 +215,14 @@ export default function AdminPage() {
 
   if (loading || !isAdmin) {
     return (
-        <div className="flex min-h-screen w-full flex-col items-center justify-center">
+        <div className="flex h-full w-full flex-col items-center justify-center">
             <Loader2 className="h-16 w-16 animate-spin" />
         </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
+    <div className="flex w-full flex-col">
       <Header />
       <main className="flex-1 p-4 md:p-8">
         <div className="container">

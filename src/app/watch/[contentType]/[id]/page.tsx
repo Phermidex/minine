@@ -156,7 +156,7 @@ export default function WatchPage() {
   const currentUrl = videoUrls ? videoUrls[currentIndex] : null;
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-black">
+    <div className="flex h-full w-full flex-col bg-black">
       <Header />
       <main className="flex-1 flex flex-col">
         <div className="container py-4 md:py-6 text-white">
