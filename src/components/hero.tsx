@@ -76,8 +76,8 @@ export function Hero({ movies }: { movies: Movie[] }) {
                       priority={index === 0}
                       data-ai-hint="movie scene"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-background via-background/10 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-background via-background/50 to-transparent" />
                   </div>
                   <div className="relative z-10 flex h-full items-end pb-12 md:pb-20">
                     <div className="container px-4 md:px-6 lg:px-8">
