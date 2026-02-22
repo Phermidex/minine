@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { CineLatinoLogo } from '@/components/icons';
+import { AppLogo } from '@/components/icons';
 import { SearchBar } from '@/components/search-bar';
 import { cn } from '@/lib/utils';
 import { AuthNav } from '@/components/auth-nav';
@@ -29,9 +29,9 @@ export function Header() {
       <div className="container flex h-14 max-w-screen-2xl items-center">
         <div className="mr-4 flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <CineLatinoLogo className="h-6 w-6" />
+            <AppLogo className="h-6 w-6" />
             <span className="font-bold sm:inline-block font-headline">
-              CineLatino
+              Mi Cine
             </span>
           </Link>
         </div>
