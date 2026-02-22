@@ -13,27 +13,25 @@ export async function scrapeVideoUrls(contentType: ContentType | 'tv', contentId
   if (contentType === 'series' || contentType === 'tv') {
     if (!season || !episode) return [];
     
-    // Prioridad 1: Gdriveplayer (buen soporte para español)
+    providers.push(`https://embed.smashystream.com/playere.php?tmdb=${tmdbId}&season=${season}&episode=${episode}`);
+    
     if (imdbId) {
         providers.push(`https://database.gdriveplayer.us/player.php?imdb=${imdbId}&season=${season}&episode=${episode}`);
     }
 
-    // Prioridad 2: vidsrc.me (agregador popular con opciones de idioma)
     providers.push(`https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${season}&episode=${episode}`);
 
-    // Prioridad 3: vidsrc.to
     providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
 
   } else { // 'movie'
-    // Prioridad 1: Gdriveplayer (buen soporte para español)
+    providers.push(`https://embed.smashystream.com/playere.php?tmdb=${tmdbId}`);
+      
     if (imdbId) {
         providers.push(`https://database.gdriveplayer.us/player.php?imdb=${imdbId}`);
     }
     
-    // Prioridad 2: vidsrc.me (agregador popular con opciones de idioma)
     providers.push(`https://vidsrc.me/embed/movie?tmdb=${tmdbId}`);
 
-    // Prioridad 3: vidsrc.to
     providers.push(`https://vidsrc.to/embed/movie/${tmdbId}`);
     
   }
