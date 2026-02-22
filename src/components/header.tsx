@@ -11,7 +11,7 @@ export function Header() {
     <header className={cn(
         "sticky top-0 z-50 w-full border-b bg-background"
     )}>
-      <div className="container flex h-16 max-w-screen-2xl items-center">
+      <div className="container flex h-16 max-w-screen-2xl items-center px-4">
         <div className="mr-4 flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <AppLogo className="h-8 w-8" />
