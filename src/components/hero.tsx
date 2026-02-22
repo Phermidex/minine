@@ -25,7 +25,7 @@ export function Hero({ movie }: { movie: Movie }) {
       <div className="relative z-10 flex h-full items-end pb-12 md:pb-20">
         <div className="container px-4 md:px-6 lg:px-8">
           <div className="max-w-xl">
-            <h1 className="text-3xl font-black tracking-tighter sm:text-4xl md:text-6xl lg:text-7xl font-headline mb-4 text-white shadow-2xl">
+            <h1 className="text-3xl font-black tracking-tighter sm:text-4xl md:text-6xl lg:text-7xl font-headline mb-4 text-primary shadow-2xl">
               {title}
             </h1>
             <p className="max-w-prose text-foreground/80 md:text-lg mb-6 line-clamp-3">

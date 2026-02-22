@@ -60,7 +60,7 @@ export default async function TVPage({ params }: { params: { id: string } }) {
               </div>
             </div>
             <div className="flex-1 pt-4 md:pt-12">
-              <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl font-headline mb-2">
+              <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl font-headline mb-2 text-primary">
                 {series.name}
               </h1>
               <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-4">
