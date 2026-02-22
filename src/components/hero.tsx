@@ -45,14 +45,14 @@ export function Hero({ movies }: { movies: Movie[] }) {
 
   if (!movies || movies.length === 0) {
     return (
-        <div className="relative h-[60vh] md:h-[80vh] w-full bg-muted flex items-center justify-center">
+        <div className="relative h-64 md:h-96 w-full bg-muted flex items-center justify-center">
             <p className="text-muted-foreground">No hay películas para mostrar</p>
         </div>
     );
   }
 
   return (
-    <div className="relative h-[60vh] md:h-[80vh] w-full">
+    <div className="relative h-64 md:h-96 w-full">
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
