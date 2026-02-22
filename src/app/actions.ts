@@ -1,11 +1,10 @@
 'use server';
 
-import { getCachedVideo, setCachedVideo, getOverrideUrl } from '@/lib/cache';
 import { scrapeVideoUrls } from '@/lib/scraper';
 import type { ContentType } from '@/types';
 import { getPopularMovies, searchMulti, getSeasonEpisodes, getMovie as getMovieFromTMDB, getSeries as getSeriesFromTMDB } from '@/lib/tmdb';
 import type { Movie, Episode, Series } from '@/types/tmdb';
-import { doc, updateDoc, increment, setDoc, getDoc, collection, query, orderBy, limit, getDocs, writeBatch, documentId, startAfter } from 'firebase/firestore';
+import { doc, updateDoc, increment, setDoc, getDoc, collection, query, orderBy, limit, getDocs, writeBatch, documentId, startAfter, arrayUnion } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 import type { ContentData } from '@/types/firebase';
 
@@ -26,31 +25,56 @@ interface GetVideoResult {
 export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> {
   const { contentId, contentType, imdbId, season, episode } = params;
 
-  // 1. Check for admin override (only for full movies)
-  if (contentType === 'movie') {
-    const overrideUrl = await getOverrideUrl(contentId);
-    if (overrideUrl) {
-      return {
-        urls: [overrideUrl],
-        reason: 'Usando URL personalizada del administrador.',
-        fromScraping: false,
-      };
+  // For movies, check our advanced cache first
+  if (contentType === 'movie' && firestore) {
+    const docRef = doc(firestore, 'content', contentId);
+    try {
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+            const data = docSnap.data() as ContentData;
+
+            // 1. Admin override is king
+            if (data.overrideUrl) {
+                return {
+                    urls: [data.overrideUrl],
+                    reason: 'Usando URL personalizada del administrador.',
+                    fromScraping: false,
+                };
+            }
+
+            const availableUrls = new Set<string>();
+            
+            // 2. Add user-submitted URLs (high priority)
+            if (data.userSubmittedUrls && data.userSubmittedUrls.length > 0) {
+                data.userSubmittedUrls.forEach(url => availableUrls.add(url));
+            }
+
+            // 3. Add valid cached scraped URLs
+            const CACHE_STALE_MINUTES = 60 * 24; // 1 day
+            if (data.scrapedUrls && data.scrapedAt) {
+                const now = new Date();
+                const scrapedAt = new Date(data.scrapedAt);
+                const diffMinutes = (now.getTime() - scrapedAt.getTime()) / (1000 * 60);
+
+                if (diffMinutes < CACHE_STALE_MINUTES) {
+                    data.scrapedUrls.forEach(url => availableUrls.add(url));
+                }
+            }
+
+            if (availableUrls.size > 0) {
+                 return {
+                    urls: Array.from(availableUrls),
+                    reason: 'Usando enlaces de la comunidad y de caché.',
+                    fromScraping: false,
+                };
+            }
+        }
+    } catch (error) {
+        console.error("Error fetching from Firestore cache:", error);
     }
   }
-
-  // 2. Check Firestore cache (movies only)
-  if (contentType === 'movie') {
-    const cachedData = await getCachedVideo(contentId);
-    if (cachedData && cachedData.urls.length > 0) {
-      return {
-        urls: cachedData.urls,
-        reason: 'Usando enlaces de caché.',
-        fromScraping: false,
-      };
-    }
-  }
-
-  // 3. Scrape for a new link
+  
+  // 4. Scrape for a new link (for series or if movie cache is empty/stale)
   try {
     const newUrls = await scrapeVideoUrls(contentType, contentId, imdbId, season, episode);
     
@@ -58,7 +82,16 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
         throw new Error('No se encontraron fuentes de video durante el raspado.');
     }
 
-    // 4. Client will store in Firestore cache for movies.
+    // For movies, we should cache the newly scraped results.
+    if (contentType === 'movie' && firestore) {
+        const docRef = doc(firestore, 'content', contentId);
+        const payload = {
+            scrapedUrls: newUrls,
+            scrapedAt: new Date().toISOString()
+        };
+        await setDoc(docRef, payload, { merge: true });
+    }
+
     return {
       urls: newUrls,
       reason: 'Se obtuvieron nuevas fuentes de video.',
@@ -72,6 +105,32 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
       reason: message,
       fromScraping: false,
     };
+  }
+}
+
+export async function addUserSubmittedUrl(contentId: string, url: string): Promise<{ success: boolean; error?: string }> {
+  if (!firestore) return { success: false, error: 'Firestore no está inicializado' };
+
+  try {
+    const docRef = doc(firestore, 'content', contentId);
+    const docSnap = await getDoc(docRef);
+
+    if (docSnap.exists()) {
+        await updateDoc(docRef, {
+            userSubmittedUrls: arrayUnion(url)
+        });
+    } else {
+        await setDoc(docRef, {
+            userSubmittedUrls: [url],
+            createdAt: new Date().toISOString()
+        });
+    }
+    
+    return { success: true };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : 'Ocurrió un error desconocido.';
+    console.error('Error adding user-submitted URL:', message);
+    return { success: false, error: message };
   }
 }
 

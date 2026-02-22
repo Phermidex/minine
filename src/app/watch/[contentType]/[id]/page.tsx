@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Header } from '@/components/header';
 import { Button } from '@/components/ui/button';
@@ -9,12 +9,15 @@ import { useToast } from '@/hooks/use-toast';
 import { getVideo, incrementViewCount, getMovieAction, getSeriesAction } from '@/app/actions';
 import type { ContentType } from '@/types';
 import { useRecentlyWatched } from '@/hooks/use-recently-watched';
+import { useAuth } from '@/hooks/use-auth';
+import { AddSourceForm } from '@/components/add-source-form';
 
 export default function WatchPage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const contentType = params.contentType as ContentType;
   const contentId = params.id as string;
@@ -30,7 +33,7 @@ export default function WatchPage() {
 
   const { addMovie } = useRecentlyWatched();
 
-  useEffect(() => {
+  const fetchVideoAndMeta = useCallback(async () => {
     if (!contentId || !contentType) {
       toast({
         variant: 'destructive',
@@ -40,12 +43,12 @@ export default function WatchPage() {
       router.back();
       return;
     }
+    
+    setIsLoading(true);
 
-    const fetchVideoAndMeta = async () => {
-      setIsLoading(true);
-
-      try {
-        // 1. Get content details for recently watched and title
+    try {
+      // 1. Get content details for recently watched and title
+      if (!titleFromParams) {
         let fetchedTitle = titleFromParams;
         if (contentType === 'movie') {
           const movieData = await getMovieAction(contentId);
@@ -65,40 +68,50 @@ export default function WatchPage() {
             });
           }
         }
-
         if (fetchedTitle) {
           setPageTitle(fetchedTitle);
           incrementViewCount(contentId, contentType === 'series' ? 'tv' : 'movie', fetchedTitle);
         }
-
-        // 2. Get video sources
-        const result = await getVideo({
-          contentId: contentId,
-          contentType: contentType,
-          imdbId: imdbId || undefined,
-          season: season ? Number(season) : undefined,
-          episode: episode ? Number(episode) : undefined,
-        });
-
-        if (result.urls && result.urls.length > 0) {
-          setVideoUrls(result.urls);
-        } else {
-          throw new Error(result.reason || 'No se pudo obtener el video.');
-        }
-      } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Ocurrió un error desconocido.';
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: errorMessage,
-        });
-      } finally {
-        setIsLoading(false);
+      } else {
+         if (contentType === 'movie') {
+            incrementViewCount(contentId, 'movie', titleFromParams);
+         } else {
+            incrementViewCount(contentId, 'tv', titleFromParams);
+         }
       }
-    };
 
-    fetchVideoAndMeta();
+
+      // 2. Get video sources
+      const result = await getVideo({
+        contentId: contentId,
+        contentType: contentType,
+        imdbId: imdbId || undefined,
+        season: season ? Number(season) : undefined,
+        episode: episode ? Number(episode) : undefined,
+      });
+
+      if (result.urls && result.urls.length > 0) {
+        setVideoUrls(result.urls);
+        setCurrentIndex(0);
+      } else {
+        setVideoUrls(null);
+        throw new Error(result.reason || 'No se pudo obtener el video.');
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Ocurrió un error desconocido.';
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: errorMessage,
+      });
+    } finally {
+      setIsLoading(false);
+    }
   }, [contentId, contentType, season, episode, imdbId, titleFromParams, router, toast, addMovie]);
+
+  useEffect(() => {
+    fetchVideoAndMeta();
+  }, [fetchVideoAndMeta]);
 
   const displayTitle = pageTitle;
   const pageSubTitle = contentType === 'series' && season && episode ? `Temporada ${season}, Episodio ${episode}` : '';
@@ -175,6 +188,12 @@ export default function WatchPage() {
               </div>
             </div>
           </div>
+        )}
+        
+        {!isLoading && contentType === 'movie' && user && (
+            <div className="container pb-4">
+                <AddSourceForm contentId={contentId} onSourceAdded={fetchVideoAndMeta} />
+            </div>
         )}
       </main>
     </div>
