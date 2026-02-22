@@ -13,9 +13,9 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
   if (contentType === 'series') {
     if (!season || !episode) return [];
     
-    // Prioridad 1: moviesapi.club (buen soporte para español)
+    // Prioridad 1: streamforfree (buen soporte para latinoamérica)
     if (imdbId) {
-        providers.push(`https://moviesapi.club/tv/${imdbId}-${season}-${episode}`);
+        providers.push(`https://watch.streamforfree.com/v/${imdbId}-${season}-${episode}`);
     }
 
     // Prioridad 2: vidsrc.me (agregador popular con opciones de idioma)
@@ -25,9 +25,9 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
     providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
 
   } else { // 'movie'
-    // Prioridad 1: moviesapi.club (buen soporte para español)
+    // Prioridad 1: streamforfree (buen soporte para latinoamérica)
     if (imdbId) {
-        providers.push(`https://moviesapi.club/movie/${imdbId}`);
+        providers.push(`https://watch.streamforfree.com/v/${imdbId}`);
     }
     
     // Prioridad 2: vidsrc.me (agregador popular con opciones de idioma)
