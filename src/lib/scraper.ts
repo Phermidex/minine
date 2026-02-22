@@ -18,9 +18,9 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
         providers.push(`https://moviesapi.club/tv/${imdbId}-${season}-${episode}`);
     }
 
-    // Prioridad 2: showbox.lat
+    // Prioridad 2: Lulustream
     if (imdbId) {
-        providers.push(`https://showbox.lat/play/tv/${imdbId}?s=${season}&e=${episode}`);
+        providers.push(`https://lulustream.xyz/embed/tv/${imdbId}/${season}-${episode}`);
     }
 
     // Prioridad 3: vidsrc.me (agregador popular con opciones de idioma)
@@ -43,9 +43,9 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
         providers.push(`https://moviesapi.club/movie/${imdbId}`);
     }
     
-    // Prioridad 2: showbox.lat
+    // Prioridad 2: Lulustream
     if (imdbId) {
-        providers.push(`https://showbox.lat/play/movie/${imdbId}`);
+        providers.push(`https://lulustream.xyz/embed/movie/${imdbId}`);
     }
 
     // Prioridad 3: vidsrc.me (agregador popular con opciones de idioma)
