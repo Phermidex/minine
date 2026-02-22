@@ -32,17 +32,25 @@ service cloud.firestore {
     match /content/{contentId} {
       // Anyone can read the content data.
       allow read;
-      // Authenticated users can create documents for caching.
-      allow create: if request.auth != null;
-      // Admins can update any field.
-      // Editors/Admins can update user-submitted URLs.
-      // Authenticated users can update other non-sensitive fields.
+      
+      // Allow creation under specific conditions
+      allow create: if request.auth != null &&
+          // On create, overrideUrl can only be set by an admin.
+          (request.resource.data.overrideUrl == null || isAdmin()) &&
+          // On create, userSubmittedUrls can only be set if the user is an editor or admin.
+          (request.resource.data.userSubmittedUrls == null || isEditorOrAdmin());
+
+      // Allow updates under specific conditions
       allow update: if request.auth != null &&
                      (
+                       // Admins can update any field.
                        isAdmin() ||
-                       (
-                         request.resource.data.overrideUrl == resource.data.overrideUrl &&
-                         (isEditorOrAdmin() || (request.resource.data.userSubmittedUrls == resource.data.userSubmittedUrls))
+                       // Editors/Admins can update anything except overrideUrl
+                       (isEditorOrAdmin() && request.resource.data.overrideUrl == resource.data.overrideUrl) ||
+                       // Regular users can only update specific fields (for caching, view counts)
+                       (!isEditorOrAdmin() && 
+                        request.resource.data.overrideUrl == resource.data.overrideUrl &&
+                        request.resource.data.userSubmittedUrls == resource.data.userSubmittedUrls
                        )
                      );
     }
