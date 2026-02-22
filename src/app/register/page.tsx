@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { FirebaseError } from 'firebase/app';
+import { AppLogo } from '@/components/icons';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -60,7 +61,13 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+        <div className="mb-8 flex flex-col items-center gap-2 text-center">
+            <Link href="/" className="flex items-center gap-2">
+                <AppLogo className="h-12 w-12" />
+                <span className="text-2xl font-bold tracking-tighter">Mi Cine</span>
+            </Link>
+        </div>
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-2xl">Crear Cuenta</CardTitle>
