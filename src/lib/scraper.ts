@@ -22,24 +22,19 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
     if (imdbId) {
         providers.push(`https://showbox.lat/play/tv/${imdbId}?s=${season}&e=${episode}`);
     }
-    
-    // Prioridad 3: vidcon.xyz
-    if (imdbId) {
-        providers.push(`https://vidcon.xyz/v/${imdbId}-${season}-${episode}`);
-    }
 
-    // Prioridad 4: vidsrc.me (agregador popular con opciones de idioma)
+    // Prioridad 3: vidsrc.me (agregador popular con opciones de idioma)
     providers.push(`https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${season}&episode=${episode}`);
 
-    // Prioridad 5: vidsrc.to
+    // Prioridad 4: vidsrc.to
     providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
 
-    // Prioridad 6: Multiembed (agregador)
+    // Prioridad 5: Multiembed (agregador)
     if (imdbId) {
         providers.push(`https://multiembed.mov/directstream.php?video_id=${imdbId}&s=${season}&e=${episode}`);
     }
     
-    // Prioridad 7: 2embed.to (otro agregador)
+    // Prioridad 6: 2embed.to (otro agregador)
     providers.push(`https://www.2embed.to/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}`);
 
   } else { // 'movie'
@@ -52,24 +47,19 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
     if (imdbId) {
         providers.push(`https://showbox.lat/play/movie/${imdbId}`);
     }
-    
-    // Prioridad 3: vidcon.xyz
-    if (imdbId) {
-        providers.push(`https://vidcon.xyz/v/${imdbId}`);
-    }
 
-    // Prioridad 4: vidsrc.me (agregador popular con opciones de idioma)
+    // Prioridad 3: vidsrc.me (agregador popular con opciones de idioma)
     providers.push(`https://vidsrc.me/embed/movie?tmdb=${tmdbId}`);
 
-    // Prioridad 5: vidsrc.to
+    // Prioridad 4: vidsrc.to
     providers.push(`https://vidsrc.to/embed/movie/${tmdbId}`);
 
-    // Prioridad 6: Multiembed (agregador)
+    // Prioridad 5: Multiembed (agregador)
     if (imdbId) {
         providers.push(`https://multiembed.mov/directstream.php?video_id=${imdbId}`);
     }
 
-    // Prioridad 7: 2embed.to (otro agregador)
+    // Prioridad 6: 2embed.to (otro agregador)
     providers.push(`https://www.2embed.to/embed/tmdb/movie?id=${tmdbId}`);
     
   }
