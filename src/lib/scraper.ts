@@ -24,7 +24,6 @@ export async function scrapeVideoUrls(contentType: ContentType | 'tv', contentId
     // Vidsrc fallbacks
     providers.push(`https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${season}&episode=${episode}`);
     providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
-    providers.push(`https://vidsrc.pm/embed/tv/${tmdbId}/${season}-${episode}`);
 
   } else { // 'movie'
     // SmashyStream - High priority
@@ -38,7 +37,6 @@ export async function scrapeVideoUrls(contentType: ContentType | 'tv', contentId
     // Vidsrc fallbacks
     providers.push(`https://vidsrc.me/embed/movie?tmdb=${tmdbId}`);
     providers.push(`https://vidsrc.to/embed/movie/${tmdbId}`);
-    providers.push(`https://vidsrc.pm/embed/movie/${tmdbId}`);
     
   }
 
