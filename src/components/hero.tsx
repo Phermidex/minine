@@ -4,7 +4,7 @@ import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Info, PlayCircle } from 'lucide-react';
+import { Info, PlayCircle, AlertTriangle } from 'lucide-react';
 import type { Movie } from '@/types/tmdb';
 import {
   Carousel,
@@ -14,10 +14,12 @@ import {
 } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/use-auth';
 
 export function Hero({ movies }: { movies: Movie[] }) {
   const [api, setApi] = React.useState<CarouselApi>();
   const [current, setCurrent] = React.useState(0);
+  const { user } = useAuth();
 
   const plugin = React.useRef(
     Autoplay({ delay: 5000, stopOnInteraction: true })
@@ -87,12 +89,21 @@ export function Hero({ movies }: { movies: Movie[] }) {
                           {movie.overview}
                         </p>
                         <div className="flex flex-wrap items-center gap-4">
-                           <Link href={`/watch/${mediaType}/${movie.id}?title=${encodeURIComponent(title)}`}>
-                            <Button size="lg" className="bg-primary hover:bg-primary/80 text-primary-foreground">
-                              <PlayCircle className="mr-2 h-5 w-5" />
-                              Ver Ahora
+                           {user ? (
+                             <Button asChild size="lg" className="bg-primary hover:bg-primary/80 text-primary-foreground">
+                                <Link href={`/watch/${mediaType}/${movie.id}?title=${encodeURIComponent(title)}`}>
+                                  <PlayCircle className="mr-2 h-5 w-5" />
+                                  Ver Ahora
+                                </Link>
+                              </Button>
+                           ) : (
+                            <Button asChild size="lg" variant="outline" className="bg-yellow-400 text-yellow-900 hover:bg-yellow-500 font-bold border-yellow-500">
+                                <Link href="/login">
+                                    <AlertTriangle className="mr-2 h-5 w-5" /> 
+                                    Iniciar Sesión para Ver
+                                </Link>
                             </Button>
-                          </Link>
+                           )}
                           <Link href={`/${mediaType}/${movie.id}`}>
                             <Button size="lg" variant="outline" className="bg-card/50 backdrop-blur-sm">
                               <Info className="mr-2 h-5 w-5" />
