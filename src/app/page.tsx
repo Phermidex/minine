@@ -65,15 +65,15 @@ export default async function Home({
     getAdultMovies(1),
   ]);
 
-  const heroMovie = trending[0];
+  const heroMovies = trending.slice(0, 5); // Take top 5 for the hero carousel
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       <Header />
       <main className="flex-1">
-        {heroMovie && <Hero movie={heroMovie} />}
+        {heroMovies.length > 0 && <Hero movies={heroMovies} />}
         <div className="flex flex-col gap-8 md:gap-12 py-8 lg:py-12">
-            <MovieRow title="Tendencias" movies={trending.slice(1)} />
+            <MovieRow title="Tendencias" movies={trending} />
             <RecentlyWatchedRow />
             <MovieRow title="Películas Populares" movies={popularMovies.movies} />
             <MovieRow title="Series Populares" movies={popularSeries.movies} />
