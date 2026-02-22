@@ -6,9 +6,11 @@ import { Header } from '@/components/header';
 import { Button } from '@/components/ui/button';
 import { Loader2, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getVideo, incrementViewCount, getMovieAction, getSeriesAction } from '@/app/actions';
+import { getVideo, getMovieAction, getSeriesAction } from '@/app/actions';
 import type { ContentType } from '@/types';
 import { useRecentlyWatched } from '@/hooks/use-recently-watched';
+import { doc, getDoc, setDoc, updateDoc, increment } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
 
 export default function WatchPage() {
   const router = useRouter();
@@ -29,6 +31,37 @@ export default function WatchPage() {
   const [pageTitle, setPageTitle] = useState(titleFromParams || 'Cargando video...');
 
   const { addMovie } = useRecentlyWatched();
+
+  const incrementViewCountClient = useCallback(async (contentId: string, contentType: 'movie' | 'tv', title: string) => {
+    if (!firestore) return;
+    const docRef = doc(firestore, 'content', contentId);
+    
+    try {
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+            const data = docSnap.data();
+            const updatePayload: any = {
+                viewCount: increment(1),
+                title: title,
+                media_type: contentType,
+            };
+            if (!data.createdAt) {
+                updatePayload.createdAt = new Date().toISOString();
+            }
+            await updateDoc(docRef, updatePayload);
+        } else {
+            await setDoc(docRef, {
+                title: title,
+                media_type: contentType,
+                viewCount: 1,
+                createdAt: new Date().toISOString()
+            });
+        }
+    } catch (error) {
+        console.error("Failed to update content data:", error);
+    }
+  }, []);
 
   const fetchVideoAndMeta = useCallback(async () => {
     if (!contentId || !contentType) {
@@ -67,13 +100,13 @@ export default function WatchPage() {
         }
         if (fetchedTitle) {
           setPageTitle(fetchedTitle);
-          incrementViewCount(contentId, contentType === 'series' ? 'tv' : 'movie', fetchedTitle);
+          incrementViewCountClient(contentId, contentType === 'series' ? 'tv' : 'movie', fetchedTitle);
         }
       } else {
          if (contentType === 'movie') {
-            incrementViewCount(contentId, 'movie', titleFromParams);
+            incrementViewCountClient(contentId, 'movie', titleFromParams);
          } else {
-            incrementViewCount(contentId, 'tv', titleFromParams);
+            incrementViewCountClient(contentId, 'tv', titleFromParams);
          }
       }
 
@@ -86,6 +119,17 @@ export default function WatchPage() {
         season: season ? Number(season) : undefined,
         episode: episode ? Number(episode) : undefined,
       });
+
+      // 3. Client-side caching if needed
+      if (result.fromScraping && result.urls && contentType === 'movie' && firestore) {
+          const docRef = doc(firestore, 'content', contentId);
+          const payload = {
+              scrapedUrls: result.urls,
+              scrapedAt: new Date().toISOString()
+          };
+          // Don't await this, let it run in the background
+          setDoc(docRef, payload, { merge: true }).catch(err => console.error("Failed to cache scraped URLs", err));
+      }
 
       if (result.urls && result.urls.length > 0) {
         setVideoUrls(result.urls);
@@ -104,7 +148,7 @@ export default function WatchPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [contentId, contentType, season, episode, imdbId, titleFromParams, router, toast, addMovie]);
+  }, [contentId, contentType, season, episode, imdbId, titleFromParams, router, toast, addMovie, incrementViewCountClient]);
 
   useEffect(() => {
     fetchVideoAndMeta();

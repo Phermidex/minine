@@ -25,14 +25,15 @@ service cloud.firestore {
       // Anyone can read the content data.
       allow read;
       
-      // Allow creation by any authenticated user.
-      // overrideUrl can only be set by an admin on create.
-      allow create: if request.auth != null && (request.resource.data.overrideUrl == null || isAdmin());
+      // Allow creation by any authenticated user, but only admins can set an overrideUrl on create.
+      allow create: if request.auth != null && (!('overrideUrl' in request.resource.data) || isAdmin());
 
       // Allow updates:
-      // Admins can update anything.
-      // Authenticated users can update anything EXCEPT overrideUrl.
-      allow update: if request.auth != null && (isAdmin() || request.resource.data.overrideUrl == resource.data.overrideUrl);
+      // - Admins can update anything.
+      // - Authenticated users can update, but cannot change the overrideUrl field.
+      allow update: if request.auth != null && (
+        isAdmin() || !request.resource.data.diff(resource.data).affectedKeys().has('overrideUrl')
+      );
     }
   }
 }

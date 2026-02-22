@@ -4,7 +4,7 @@ import { scrapeVideoUrls } from '@/lib/scraper';
 import type { ContentType } from '@/types';
 import { getPopularMovies, searchMulti, getSeasonEpisodes, getMovie as getMovieFromTMDB, getSeries as getSeriesFromTMDB } from '@/lib/tmdb';
 import type { Movie, Episode, Series } from '@/types/tmdb';
-import { doc, updateDoc, increment, setDoc, getDoc, collection, query, orderBy, limit, getDocs, writeBatch, documentId, startAfter } from 'firebase/firestore';
+import { doc, getDoc, collection, query, orderBy, limit, getDocs, documentId, startAfter } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 import type { ContentData } from '@/types/firebase';
 
@@ -46,18 +46,11 @@ export async function getVideo(params: GetVideoParams): Promise<GetVideoResult> 
     const scrapedUrls = await scrapeVideoUrls(contentType, contentId, imdbId, season, episode);
     
     if (scrapedUrls && scrapedUrls.length > 0) {
-        // Cache the result for movies
-        if (contentType === 'movie' && docRef) {
-            const payload = {
-                scrapedUrls: scrapedUrls,
-                scrapedAt: new Date().toISOString()
-            };
-            await setDoc(docRef, payload, { merge: true });
-        }
+        // Caching is now handled on the client-side to ensure auth context
         return {
             urls: scrapedUrls,
             reason: 'Se encontraron nuevas fuentes de video.',
-            fromScraping: true,
+            fromScraping: true, // This flag tells the client to cache it
         };
     }
 
@@ -110,37 +103,6 @@ export async function getMoreContent({ query, page }: { query: string; page: num
   return getPopularMovies(page);
 }
 
-export async function incrementViewCount(contentId: string, contentType: 'movie' | 'tv', title: string) {
-    if (!firestore) return;
-    const docRef = doc(firestore, 'content', contentId);
-    
-    try {
-        const docSnap = await getDoc(docRef);
-
-        if (docSnap.exists()) {
-            const data = docSnap.data();
-            const updatePayload: any = {
-                viewCount: increment(1),
-                title: title,
-                media_type: contentType,
-            };
-            if (!data.createdAt) {
-                updatePayload.createdAt = new Date().toISOString();
-            }
-            await updateDoc(docRef, updatePayload);
-        } else {
-            await setDoc(docRef, {
-                title: title,
-                media_type: contentType,
-                viewCount: 1,
-                createdAt: new Date().toISOString()
-            });
-        }
-    } catch (error) {
-        console.error("Failed to update content data:", error);
-    }
-}
-
 export async function getAdminDashboardData(): Promise<{ mostViewed: (ContentData & {id: string})[], recentlyAdded: (ContentData & {id: string})[] }> {
     if (!firestore) return { mostViewed: [], recentlyAdded: [] };
 
@@ -159,20 +121,6 @@ export async function getAdminDashboardData(): Promise<{ mostViewed: (ContentDat
         .filter(item => item.createdAt);
 
     return { mostViewed, recentlyAdded };
-}
-
-export async function setOverrideUrl(contentId: string, url: string): Promise<{ success: boolean; error?: string }> {
-  if (!firestore) return { success: false, error: 'Firestore no está inicializado' };
-
-  try {
-    const docRef = doc(firestore, 'content', contentId);
-    await setDoc(docRef, { overrideUrl: url }, { merge: true });
-    return { success: true };
-  } catch (e) {
-    const message = e instanceof Error ? e.message : 'Ocurrió un error desconocido.';
-    console.error('Error setting override URL:', message);
-    return { success: false, error: message };
-  }
 }
 
 export async function exportContentToCsv(): Promise<string> {
@@ -196,60 +144,6 @@ export async function exportContentToCsv(): Promise<string> {
     }).join('\n');
     
     return headers + rows;
-}
-
-export async function importContentFromCsv(csvString: string): Promise<{success: boolean, error?: string, updatedCount?: number}> {
-    if (!firestore) return { success: false, error: "Firestore no está inicializado." };
-
-    const lines = csvString.trim().split('\n');
-    const headerLine = lines.shift()?.trim();
-    if (!headerLine) return { success: false, error: "Archivo CSV vacío o con formato incorrecto." };
-
-    const headers = headerLine.split(',');
-    
-    const idIndex = headers.indexOf('id');
-    const urlIndex = headers.indexOf('overrideUrl');
-    
-    if (idIndex === -1 || urlIndex === -1) {
-        return { success: false, error: 'El CSV debe contener las columnas "id" y "overrideUrl".' };
-    }
-
-    try {
-        let batch = writeBatch(firestore);
-        let opCount = 0;
-        let updatedCount = 0;
-        
-        for (const line of lines) {
-            if (!line.trim()) continue;
-
-            const values = line.split(',');
-            const contentId = values[idIndex]?.trim();
-            const overrideUrl = values[urlIndex]?.trim() || "";
-
-            if (contentId) {
-                const docRef = doc(firestore, 'content', contentId);
-                batch.set(docRef, { overrideUrl: overrideUrl }, { merge: true });
-                opCount++;
-                updatedCount++;
-            }
-
-            if (opCount === 499) {
-                await batch.commit();
-                batch = writeBatch(firestore);
-                opCount = 0;
-            }
-        }
-        
-        if (opCount > 0) {
-            await batch.commit();
-        }
-
-        return { success: true, updatedCount };
-    } catch(e) {
-        const error = e instanceof Error ? e.message : 'Error desconocido durante la importación.';
-        console.error('Error importing CSV', error);
-        return { success: false, error };
-    }
 }
 
 export async function getPaginatedContent({ lastVisibleId, limit: pageSize }: { lastVisibleId?: string | null; limit: number }): Promise<{ items: (ContentData & {id: string})[], nextCursor: string | null }> {

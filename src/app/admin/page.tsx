@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/header';
-import { getAdminDashboardData, exportContentToCsv, importContentFromCsv } from '@/app/actions';
+import { getAdminDashboardData, exportContentToCsv } from '@/app/actions';
 import type { ContentData } from '@/types/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { EditContentDialog } from '@/components/edit-content-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { doc, writeBatch } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
 
 type ContentItem = ContentData & { id: string };
 
@@ -147,13 +149,55 @@ export default function AdminPage() {
         const text = e.target?.result;
         if (typeof text === 'string') {
             try {
-                const result = await importContentFromCsv(text);
-                if (result.success) {
-                    toast({ title: 'Importación completada', description: `${result.updatedCount} registros actualizados.` });
-                    handleUpdateSuccess();
-                } else {
-                    throw new Error(result.error);
+                if (!firestore) {
+                  throw new Error("Firestore no está inicializado.");
                 }
+
+                const lines = text.trim().split('\n');
+                const headerLine = lines.shift()?.trim();
+                if (!headerLine) throw new Error("Archivo CSV vacío o con formato incorrecto.");
+
+                const headers = headerLine.split(',');
+                
+                const idIndex = headers.indexOf('id');
+                const urlIndex = headers.indexOf('overrideUrl');
+                
+                if (idIndex === -1 || urlIndex === -1) {
+                    throw new Error('El CSV debe contener las columnas "id" y "overrideUrl".');
+                }
+
+                let batch = writeBatch(firestore);
+                let opCount = 0;
+                let updatedCount = 0;
+                
+                for (const line of lines) {
+                    if (!line.trim()) continue;
+
+                    const values = line.split(',');
+                    const contentId = values[idIndex]?.trim();
+                    const overrideUrl = values[urlIndex]?.trim() || "";
+
+                    if (contentId) {
+                        const docRef = doc(firestore, 'content', contentId);
+                        batch.set(docRef, { overrideUrl: overrideUrl }, { merge: true });
+                        opCount++;
+                        updatedCount++;
+                    }
+
+                    if (opCount === 499) {
+                        await batch.commit();
+                        batch = writeBatch(firestore);
+                        opCount = 0;
+                    }
+                }
+                
+                if (opCount > 0) {
+                    await batch.commit();
+                }
+
+                toast({ title: 'Importación completada', description: `${updatedCount} registros actualizados.` });
+                handleUpdateSuccess();
+
             } catch (error) {
                  const message = error instanceof Error ? error.message : 'No se pudo importar el CSV.';
                  toast({ variant: 'destructive', title: 'Error de importación', description: message });

@@ -15,8 +15,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { setOverrideUrl } from '@/app/actions';
 import type { ContentData } from '@/types/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
 
 interface EditContentDialogProps {
   content: ContentData & { id: string };
@@ -38,22 +39,32 @@ export function EditContentDialog({ content, isOpen, onOpenChange, onSuccess }: 
 
   const handleSubmit = async () => {
     setIsLoading(true);
-    const result = await setOverrideUrl(content.id, url);
-    setIsLoading(false);
+    
+    if (!firestore) {
+      toast({ variant: 'destructive', title: 'Error', description: 'Firestore no está inicializado' });
+      setIsLoading(false);
+      return;
+    }
 
-    if (result.success) {
+    try {
+      const docRef = doc(firestore, 'content', content.id);
+      await setDoc(docRef, { overrideUrl: url }, { merge: true });
       toast({
         title: 'Éxito',
         description: 'La URL personalizada ha sido actualizada.',
       });
       onSuccess();
       onOpenChange(false);
-    } else {
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'No se pudo actualizar la URL.';
+      console.error('Error setting override URL:', message);
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: result.error || 'No se pudo actualizar la URL.',
+        description: message,
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
