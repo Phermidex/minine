@@ -116,6 +116,17 @@ export async function getMoviesByGenre(genreId: number): Promise<Movie[]> {
     return data.results.slice(0, 15).map(normalizeMovie);
 }
 
+export async function getAdultMovies(page = 1): Promise<Movie[]> {
+  const data = await fetchFromTMDB('discover/movie', { 
+      include_adult: 'true',
+      sort_by: 'popularity.desc',
+      page: page.toString() 
+  });
+  if (!data) return [];
+  // Filter out movies without a poster, as this is common with adult content
+  return data.results.filter((m: any) => m.poster_path).slice(0, 15).map(normalizeMovie);
+}
+
 
 // Series Functions
 export async function getPopularSeries(page = 1): Promise<{ movies: Movie[]; hasMore: boolean; }> {

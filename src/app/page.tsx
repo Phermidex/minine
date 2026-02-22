@@ -1,6 +1,6 @@
 'use server';
 
-import { searchMulti, getTrending, getPopularMovies, getMoviesByGenre, getPopularSeries, getSeriesByGenre } from '@/lib/tmdb';
+import { searchMulti, getTrending, getPopularMovies, getMoviesByGenre, getPopularSeries, getSeriesByGenre, getAdultMovies } from '@/lib/tmdb';
 import { Header } from '@/components/header';
 import { MovieList } from '@/components/movie-list';
 import { Hero } from '@/components/hero';
@@ -53,6 +53,7 @@ export default async function Home({
     horrorMovies,
     popularSeries,
     crimeSeries,
+    adultMovies,
   ] = await Promise.all([
     getTrending('all', 'week'),
     getPopularMovies(1),
@@ -61,6 +62,7 @@ export default async function Home({
     getMoviesByGenre(27), // Horror
     getPopularSeries(1),
     getSeriesByGenre(80), // Crime
+    getAdultMovies(1),
   ]);
 
   const heroMovie = trending[0];
@@ -79,6 +81,7 @@ export default async function Home({
             <MovieRow title="Series de Crimen" movies={crimeSeries} />
             <MovieRow title="Películas de Comedia" movies={comedyMovies} />
             <MovieRow title="Películas de Terror" movies={horrorMovies} />
+            <MovieRow title="Contenido para Adultos" movies={adultMovies} />
         </div>
       </main>
     </div>
