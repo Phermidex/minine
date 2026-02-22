@@ -33,9 +33,6 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
     if (imdbId) {
         providers.push(`https://multiembed.mov/directstream.php?video_id=${imdbId}&s=${season}&e=${episode}`);
     }
-    
-    // Prioridad 6: 2embed.to (otro agregador)
-    providers.push(`https://www.2embed.to/embed/tmdb/tv?id=${tmdbId}&s=${season}&e=${episode}`);
 
   } else { // 'movie'
     // Prioridad 1: moviesapi.club (buen soporte para español)
@@ -58,9 +55,6 @@ export async function scrapeVideoUrls(contentType: ContentType, contentId: strin
     if (imdbId) {
         providers.push(`https://multiembed.mov/directstream.php?video_id=${imdbId}`);
     }
-
-    // Prioridad 6: 2embed.to (otro agregador)
-    providers.push(`https://www.2embed.to/embed/tmdb/movie?id=${tmdbId}`);
     
   }
 
