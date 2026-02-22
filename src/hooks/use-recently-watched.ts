@@ -26,19 +26,20 @@ export function useRecentlyWatched() {
   }, []);
 
   const addMovie = useCallback((movie: Movie) => {
-    const newMovies = [
-      movie,
-      ...movies.filter(m => m.id !== movie.id)
-    ].slice(0, MAX_RECENTLY_WATCHED);
-    
-    setMovies(newMovies);
-    
-    try {
-      window.localStorage.setItem(RECENTLY_WATCHED_KEY, JSON.stringify(newMovies));
-    } catch (error) {
-        console.error("Failed to save recently watched movies to localStorage", error);
-    }
-  }, [movies]);
+    setMovies(prevMovies => {
+      const newMovies = [
+        movie,
+        ...prevMovies.filter(m => m.id !== movie.id)
+      ].slice(0, MAX_RECENTLY_WATCHED);
+      
+      try {
+        window.localStorage.setItem(RECENTLY_WATCHED_KEY, JSON.stringify(newMovies));
+      } catch (error) {
+          console.error("Failed to save recently watched movies to localStorage", error);
+      }
+      return newMovies;
+    });
+  }, []);
   
   return { movies: isInitialized ? movies : [], addMovie };
 }
