@@ -17,16 +17,11 @@ export async function scrapeVideoUrls(contentType: ContentType | 'tv', contentId
     if (imdbId) {
         providers.push(`https://database.gdriveplayer.us/player.php?imdb=${imdbId}&season=${season}&episode=${episode}`);
     }
-    
-    // Prioridad 2: streamforfree (buen soporte para latinoamérica)
-    if (imdbId) {
-        providers.push(`https://watch.streamforfree.com/v/${imdbId}-${season}-${episode}`);
-    }
 
-    // Prioridad 3: vidsrc.me (agregador popular con opciones de idioma)
+    // Prioridad 2: vidsrc.me (agregador popular con opciones de idioma)
     providers.push(`https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${season}&episode=${episode}`);
 
-    // Prioridad 4: vidsrc.to
+    // Prioridad 3: vidsrc.to
     providers.push(`https://vidsrc.to/embed/tv/${tmdbId}/${season}-${episode}`);
 
   } else { // 'movie'
@@ -34,16 +29,11 @@ export async function scrapeVideoUrls(contentType: ContentType | 'tv', contentId
     if (imdbId) {
         providers.push(`https://database.gdriveplayer.us/player.php?imdb=${imdbId}`);
     }
-      
-    // Prioridad 2: streamforfree (buen soporte para latinoamérica)
-    if (imdbId) {
-        providers.push(`https://watch.streamforfree.com/v/${imdbId}`);
-    }
     
-    // Prioridad 3: vidsrc.me (agregador popular con opciones de idioma)
+    // Prioridad 2: vidsrc.me (agregador popular con opciones de idioma)
     providers.push(`https://vidsrc.me/embed/movie?tmdb=${tmdbId}`);
 
-    // Prioridad 4: vidsrc.to
+    // Prioridad 3: vidsrc.to
     providers.push(`https://vidsrc.to/embed/movie/${tmdbId}`);
     
   }
